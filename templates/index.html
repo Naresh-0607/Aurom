@@ -1,0 +1,1254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Aurum — Jewellery Inventory</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --gold: #C9A84C; --gold-light: #E8C97A; --gold-pale: #F5E9C8; --gold-dark: #8B6914;
+    --bg: #0D0C0A; --bg2: #131210; --bg3: #1A1814; --bg4: #211F1A;
+    --surface: #1E1C17; --surface2: #252319;
+    --border: rgba(201,168,76,0.18); --border2: rgba(201,168,76,0.08);
+    --text: #F0EAD8; --text2: #B8AD95; --text3: #7A7260;
+    --red: #C0392B; --green: #27AE60; --radius: 6px; --shadow: 0 8px 40px rgba(0,0,0,0.7);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { background: var(--bg); color: var(--text); font-family: 'Jost', sans-serif; font-weight: 300; min-height: 100vh; display: flex; overflow-x: hidden; }
+  #sidebar { width: 240px; min-height: 100vh; background: var(--bg2); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100; }
+  .sidebar-logo { padding: 32px 28px 24px; border-bottom: 1px solid var(--border2); }
+  .sidebar-logo h1 { font-family: 'Cormorant Garamond', serif; font-weight: 300; font-size: 28px; letter-spacing: 6px; color: var(--gold-light); text-transform: uppercase; }
+  .sidebar-logo span { font-family: 'Jost', sans-serif; font-size: 9px; letter-spacing: 3px; color: var(--text3); text-transform: uppercase; display: block; margin-top: 2px; }
+  nav { flex: 1; padding: 20px 0; }
+  .nav-section { padding: 8px 20px 4px; font-size: 9px; letter-spacing: 2.5px; color: var(--text3); text-transform: uppercase; margin-top: 12px; }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 24px; cursor: pointer; font-size: 13px; letter-spacing: 1px; color: var(--text2); border-left: 2px solid transparent; transition: all .2s; }
+  .nav-item:hover { color: var(--gold-light); background: rgba(201,168,76,0.05); }
+  .nav-item.active { color: var(--gold-light); border-left-color: var(--gold); background: rgba(201,168,76,0.07); }
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; flex-shrink: 0; }
+  .nav-label { display: flex; flex-direction: column; gap: 1px; flex: 1; min-width: 0; }
+  .nav-name { font-size: 13px; letter-spacing: 1px; line-height: 1.3; }
+  .nav-desc { font-size: 9px; letter-spacing: 0.5px; color: var(--text3); line-height: 1.2; font-weight: 300; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .nav-item.active .nav-desc { color: rgba(232,201,122,0.55); }
+  .nav-item:hover .nav-desc { color: rgba(232,201,122,0.45); }
+  .nav-badge { margin-left: auto; background: var(--gold); color: var(--bg); font-size: 9px; font-weight: 500; padding: 1px 6px; border-radius: 20px; letter-spacing: .5px; }
+  .sidebar-footer { padding: 20px; border-top: 1px solid var(--border2); font-size: 11px; color: var(--text3); letter-spacing: 1px; }
+  #main { margin-left: 240px; flex: 1; min-height: 100vh; display: flex; flex-direction: column; }
+  #topbar { height: 64px; background: var(--bg2); border-bottom: 1px solid var(--border); display: flex; align-items: center; padding: 0 32px; gap: 16px; position: sticky; top: 0; z-index: 50; }
+  .topbar-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 400; letter-spacing: 2px; color: var(--text); flex: 1; }
+  .search-wrap { position: relative; }
+  .search-wrap input { background: var(--bg3); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius); padding: 8px 14px 8px 36px; font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 300; letter-spacing: .5px; width: 220px; outline: none; transition: border-color .2s; }
+  .search-wrap input:focus { border-color: var(--gold); }
+  .search-wrap input::placeholder { color: var(--text3); }
+  .search-wrap .search-icon { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--text3); font-size: 13px; }
+  .btn { display: inline-flex; align-items: center; gap: 7px; padding: 8px 18px; border-radius: var(--radius); font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 400; letter-spacing: 1.5px; text-transform: uppercase; cursor: pointer; border: none; transition: all .2s; }
+  .btn-gold { background: var(--gold); color: var(--bg); }
+  .btn-gold:hover { background: var(--gold-light); }
+  .btn-outline { background: transparent; color: var(--gold); border: 1px solid var(--border); }
+  .btn-outline:hover { border-color: var(--gold); background: rgba(201,168,76,0.08); }
+  .btn-danger { background: var(--red); color: #fff; }
+  .btn-danger:hover { background: #a93226; }
+  .btn-sm { padding: 5px 12px; font-size: 10px; }
+  .btn-green { background: var(--green); color: #fff; }
+  .page { display: none; padding: 32px; animation: fadeIn .3s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .kpi-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 20px; margin-bottom: 32px; }
+  .kpi-card { background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius); padding: 24px; position: relative; overflow: hidden; }
+  .kpi-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, var(--gold-dark), var(--gold-light)); }
+  .kpi-label { font-size: 9px; letter-spacing: 2.5px; color: var(--text3); text-transform: uppercase; margin-bottom: 10px; }
+  .kpi-value { font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 300; color: var(--gold-light); line-height: 1; }
+  .kpi-sub { font-size: 11px; color: var(--text3); margin-top: 6px; letter-spacing: .5px; }
+  .kpi-icon { position: absolute; right: 20px; top: 20px; font-size: 28px; opacity: .12; }
+  .dash-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px; }
+  .panel { background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius); padding: 24px; }
+  .panel-title { font-family: 'Cormorant Garamond', serif; font-size: 16px; letter-spacing: 2px; color: var(--gold-light); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+  .panel-title::after { content: ''; flex: 1; height: 1px; background: var(--border2); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  thead th { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--text3); padding: 10px 14px; text-align: left; border-bottom: 1px solid var(--border2); }
+  tbody tr { border-bottom: 1px solid var(--border2); transition: background .15s; }
+  tbody tr:hover { background: rgba(201,168,76,0.04); }
+  tbody td { padding: 12px 14px; color: var(--text2); }
+  .tag { display: inline-flex; align-items: center; padding: 2px 9px; border-radius: 20px; font-size: 9px; letter-spacing: 1.5px; text-transform: uppercase; font-weight: 500; }
+  .tag-gold { background: rgba(201,168,76,0.15); color: var(--gold); border: 1px solid rgba(201,168,76,0.3); }
+  .tag-green { background: rgba(39,174,96,0.12); color: #4CAF50; border: 1px solid rgba(39,174,96,0.2); }
+  .tag-red { background: rgba(192,57,43,0.12); color: #e74c3c; border: 1px solid rgba(192,57,43,0.2); }
+  .tag-blue { background: rgba(52,152,219,0.12); color: #5dade2; border: 1px solid rgba(52,152,219,0.2); }
+  .tag-gray { background: rgba(120,120,120,0.15); color: var(--text3); border: 1px solid rgba(120,120,120,0.2); }
+  .toolbar { display: flex; align-items: center; gap: 12px; margin-bottom: 24px; flex-wrap: wrap; }
+  .select-control { background: var(--surface); border: 1px solid var(--border); color: var(--text2); border-radius: var(--radius); padding: 8px 12px; font-family: 'Jost', sans-serif; font-size: 12px; font-weight: 300; letter-spacing: .5px; outline: none; cursor: pointer; }
+  .select-control:focus { border-color: var(--gold); }
+  .inventory-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+  .item-card { background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius); overflow: hidden; transition: all .25s; cursor: pointer; position: relative; }
+  .item-card:hover { border-color: var(--gold); transform: translateY(-2px); box-shadow: 0 12px 40px rgba(0,0,0,.5); }
+  .item-card-img { height: 140px; display: flex; align-items: center; justify-content: center; font-size: 52px; background: var(--bg3); position: relative; }
+  .item-card-stock { position: absolute; top: 10px; right: 10px; }
+  .item-card-body { padding: 14px 16px; }
+  .item-card-name { font-family: 'Cormorant Garamond', serif; font-size: 15px; font-weight: 400; color: var(--text); margin-bottom: 3px; }
+  .item-card-sku { font-size: 10px; color: var(--text3); letter-spacing: 1px; margin-bottom: 8px; }
+  .item-card-price { font-size: 16px; color: var(--gold-light); font-weight: 400; }
+  .item-card-footer { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--border2); font-size: 11px; color: var(--text3); }
+  .view-toggle button { background: var(--surface); border: 1px solid var(--border); color: var(--text3); padding: 7px 10px; cursor: pointer; transition: all .2s; font-size: 14px; }
+  .view-toggle button:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+  .view-toggle button:last-child { border-radius: 0 var(--radius) var(--radius) 0; border-left: none; }
+  .view-toggle button.active { background: var(--gold); color: var(--bg); border-color: var(--gold); }
+  .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.75); z-index: 200; align-items: center; justify-content: center; backdrop-filter: blur(4px); }
+  .modal-overlay.open { display: flex; animation: fadeIn .2s ease; }
+  .modal { background: var(--bg3); border: 1px solid var(--border); border-radius: var(--radius); width: 580px; max-width: 95vw; max-height: 90vh; overflow-y: auto; box-shadow: var(--shadow); animation: slideUp .25s ease; }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+  .modal-header { padding: 24px 28px 20px; border-bottom: 1px solid var(--border2); display: flex; justify-content: space-between; align-items: center; }
+  .modal-title { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 400; letter-spacing: 2px; color: var(--gold-light); }
+  .modal-close { background: none; border: none; color: var(--text3); font-size: 20px; cursor: pointer; line-height: 1; padding: 4px; border-radius: 4px; transition: color .2s; }
+  .modal-close:hover { color: var(--text); }
+  .modal-body { padding: 24px 28px; }
+  .modal-footer { padding: 16px 28px 24px; display: flex; gap: 10px; justify-content: flex-end; border-top: 1px solid var(--border2); }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group.full { grid-column: 1/-1; }
+  label { font-size: 9px; letter-spacing: 2px; text-transform: uppercase; color: var(--text3); }
+  input, select, textarea { background: var(--surface2); border: 1px solid var(--border); color: var(--text); border-radius: var(--radius); padding: 9px 12px; font-family: 'Jost', sans-serif; font-size: 13px; font-weight: 300; outline: none; transition: border-color .2s; width: 100%; }
+  input:focus, select:focus, textarea:focus { border-color: var(--gold); }
+  textarea { resize: vertical; min-height: 80px; }
+  select option { background: var(--bg3); }
+  .sale-cart { background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius); padding: 20px; margin-top: 20px; }
+  .cart-row { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--border2); font-size: 13px; }
+  .cart-row:last-child { border-bottom: none; }
+  .cart-total { font-family: 'Cormorant Garamond', serif; font-size: 26px; color: var(--gold-light); text-align: right; }
+  .cart-empty { text-align: center; padding: 32px; color: var(--text3); font-size: 13px; letter-spacing: 1px; }
+  .customer-card { background: var(--surface); border: 1px solid var(--border2); border-radius: var(--radius); padding: 20px; display: flex; align-items: center; gap: 18px; cursor: pointer; transition: all .2s; }
+  .customer-card:hover { border-color: var(--gold); }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; background: linear-gradient(135deg, var(--gold-dark), var(--gold)); display: flex; align-items: center; justify-content: center; font-family: 'Cormorant Garamond', serif; font-size: 18px; font-weight: 400; color: var(--bg); flex-shrink: 0; }
+  .customer-name { font-family: 'Cormorant Garamond', serif; font-size: 16px; color: var(--text); }
+  .customer-meta { font-size: 11px; color: var(--text3); margin-top: 2px; letter-spacing: .5px; }
+  .customer-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+  .report-kpi { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; margin-bottom: 28px; }
+  .chart-bar-wrap { display: flex; align-items: flex-end; gap: 10px; height: 140px; margin-top: 16px; }
+  .chart-bar-col { display: flex; flex-direction: column; align-items: center; gap: 6px; flex: 1; }
+  .chart-bar { width: 100%; background: linear-gradient(180deg, var(--gold-light), var(--gold-dark)); border-radius: 3px 3px 0 0; transition: height .6s ease; min-height: 4px; }
+  .chart-bar-label { font-size: 9px; color: var(--text3); letter-spacing: .5px; }
+  .chart-bar-val { font-size: 9px; color: var(--gold); }
+  .settings-section { margin-bottom: 32px; }
+  .settings-title { font-family: 'Cormorant Garamond', serif; font-size: 16px; color: var(--gold-light); letter-spacing: 2px; margin-bottom: 16px; padding-bottom: 10px; border-bottom: 1px solid var(--border2); }
+  .settings-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid var(--border2); }
+  .settings-label { font-size: 13px; color: var(--text2); }
+  .settings-desc { font-size: 11px; color: var(--text3); margin-top: 3px; }
+  .toggle { width: 40px; height: 22px; background: var(--bg4); border-radius: 20px; position: relative; cursor: pointer; border: 1px solid var(--border); transition: background .2s; }
+  .toggle.on { background: var(--gold); border-color: var(--gold); }
+  .toggle::after { content: ''; position: absolute; width: 16px; height: 16px; background: #fff; border-radius: 50%; top: 2px; left: 2px; transition: transform .2s; }
+  .toggle.on::after { transform: translateX(18px); }
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--text3); }
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; opacity: .4; }
+  .empty-state p { font-size: 13px; letter-spacing: 1px; }
+  .divider { height: 1px; background: var(--border2); margin: 24px 0; }
+  .text-gold { color: var(--gold-light); }
+  .mt-16 { margin-top: 16px; }
+  .og-section { background: rgba(201,168,76,0.05); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-top: 16px; }
+  .og-title { font-size: 11px; letter-spacing: 2px; color: var(--gold); text-transform: uppercase; margin-bottom: 12px; }
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gold-dark); }
+  #toast-container { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 10px; }
+  .toast { background: var(--surface2); border: 1px solid var(--border); color: var(--text); padding: 13px 20px; border-radius: var(--radius); font-size: 12px; letter-spacing: .5px; box-shadow: var(--shadow); display: flex; align-items: center; gap: 10px; animation: slideRight .3s ease; }
+  .toast.success { border-left: 3px solid var(--green); }
+  .toast.error { border-left: 3px solid var(--red); }
+  .toast.info { border-left: 3px solid var(--gold); }
+  @keyframes slideRight { from { opacity: 0; transform: translateX(30px); } to { opacity: 1; transform: translateX(0); } }
+  .loading { display: flex; align-items: center; justify-content: center; padding: 40px; color: var(--text3); font-size: 12px; letter-spacing: 2px; }
+  .spinner { width: 20px; height: 20px; border: 2px solid var(--border); border-top-color: var(--gold); border-radius: 50%; animation: spin .7s linear infinite; margin-right: 10px; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .old-gold-badge { background: rgba(201,168,76,0.12); border: 1px solid rgba(201,168,76,0.3); color: var(--gold); font-size: 9px; letter-spacing: 1px; padding: 1px 6px; border-radius: 3px; }
+</style>
+</head>
+<body>
+<aside id="sidebar">
+  <div class="sidebar-logo">
+    <h1>Aurum</h1>
+    <span>Jewellery Management</span>
+  </div>
+  <nav>
+    <div class="nav-section">Main</div>
+    <div class="nav-item active" data-page="dashboard"><span class="icon">◈</span><div class="nav-label"><span class="nav-name">Dashboard</span><span class="nav-desc">Overview &amp; KPIs</span></div></div>
+    <div class="nav-item" data-page="inventory"><span class="icon">◇</span><div class="nav-label"><span class="nav-name">Inventory</span><span class="nav-desc">Manage jewellery stock</span></div><span class="nav-badge" id="inv-count">—</span></div>
+    <div class="nav-item" data-page="sales"><span class="icon">◉</span><div class="nav-label"><span class="nav-name">New Sale</span><span class="nav-desc">POS &amp; billing cart</span></div></div>
+    <div class="nav-item" data-page="orders"><span class="icon">◎</span><div class="nav-label"><span class="nav-name">Orders</span><span class="nav-desc">Custom &amp; bespoke orders</span></div></div>
+    <div class="nav-section">Management</div>
+    <div class="nav-item" data-page="customers"><span class="icon">◐</span><div class="nav-label"><span class="nav-name">Customers</span><span class="nav-desc">Profiles &amp; chit balances</span></div></div>
+    <div class="nav-item" data-page="suppliers"><span class="icon">◑</span><div class="nav-label"><span class="nav-name">Suppliers</span><span class="nav-desc">Vendor &amp; source list</span></div></div>
+    <div class="nav-item" data-page="oldgold"><span class="icon">🥇</span><div class="nav-label"><span class="nav-name">Old Gold Log</span><span class="nav-desc">Exchange &amp; received stock</span></div></div>
+    <div class="nav-section">Analytics</div>
+    <div class="nav-item" data-page="reports"><span class="icon">◆</span><div class="nav-label"><span class="nav-name">Reports</span><span class="nav-desc">Sales &amp; daily analytics</span></div></div>
+    <div class="nav-section">System</div>
+    <div class="nav-item" data-page="settings"><span class="icon">◍</span><div class="nav-label"><span class="nav-name">Settings</span><span class="nav-desc">Business &amp; preferences</span></div></div>
+  </nav>
+  <div class="sidebar-footer">Flask + SQLite · Aurum IMS</div>
+</aside>
+
+<div id="main">
+  <div id="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <div class="search-wrap">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="global-search" placeholder="Search items, customers…" oninput="handleSearch()" />
+    </div>
+    <div style="display:flex;gap:4px">
+    <a href="/bills" style="padding:6px 12px;border-radius:var(--radius);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);text-decoration:none;border:1px solid var(--border);transition:all .2s" onmouseover="this.style.color='var(--gold-light)'" onmouseout="this.style.color='var(--text3)'">◎ Bills</a>
+    <a href="/reports" style="padding:6px 12px;border-radius:var(--radius);font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);text-decoration:none;border:1px solid var(--border);transition:all .2s" onmouseover="this.style.color='var(--gold-light)'" onmouseout="this.style.color='var(--text3)'">◆ Reports</a>
+  </div>
+  <button class="btn btn-gold" id="topbar-action" onclick="openAddModal()">＋ Add Item</button>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div class="page active" id="page-dashboard">
+    <div class="kpi-grid" id="kpi-grid"><div class="loading"><div class="spinner"></div>Loading…</div></div>
+    <div class="dash-grid">
+      <div class="panel">
+        <div class="panel-title">Recent Transactions</div>
+        <table><thead><tr><th>Invoice</th><th>Customer</th><th>Items</th><th>Amount</th><th>Status</th></tr></thead>
+        <tbody id="dash-recent-body"><tr><td colspan="5" class="loading"><div class="spinner"></div>Loading…</td></tr></tbody></table>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Low Stock Alerts</div>
+        <div id="low-stock-list"><div class="loading"><div class="spinner"></div></div></div>
+        <div class="divider"></div>
+        <div class="panel-title" style="margin-bottom:12px">Category Distribution</div>
+        <div id="cat-dist"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- INVENTORY -->
+  <div class="page" id="page-inventory">
+    <div class="toolbar">
+      <select class="select-control" id="inv-filter-cat" onchange="renderInventory()">
+        <option value="">All Categories</option>
+        <option>Ring</option><option>Necklace</option><option>Bracelet</option>
+        <option>Earring</option><option>Pendant</option><option>Bangle</option><option>Chain</option><option>Old Gold</option><option>Other</option>
+      </select>
+      <select class="select-control" id="inv-filter-mat" onchange="renderInventory()">
+        <option value="">All Materials</option>
+        <option>Gold 22K</option><option>Gold 18K</option><option>Gold 14K</option>
+        <option>Silver</option><option>Platinum</option><option>Rose Gold</option><option>White Gold</option><option>Old Gold</option>
+      </select>
+      <select class="select-control" id="inv-filter-stock" onchange="renderInventory()">
+        <option value="">All Stock</option><option value="in">In Stock</option><option value="low">Low Stock</option><option value="out">Out of Stock</option>
+      </select>
+      <div class="view-toggle">
+        <button class="active" onclick="setView('grid',this)">⊞</button>
+        <button onclick="setView('list',this)">☰</button>
+      </div>
+      <span style="margin-left:auto;font-size:12px;color:var(--text3)" id="inv-result-count"></span>
+    </div>
+    <div id="inventory-container"><div class="loading"><div class="spinner"></div>Loading…</div></div>
+  </div>
+
+  <!-- SALES -->
+  <div class="page" id="page-sales">
+    <div style="display:grid;grid-template-columns:1.4fr 1fr;gap:24px">
+      <div>
+        <div class="panel">
+          <div class="panel-title">Select Items</div>
+          <div class="search-wrap" style="margin-bottom:16px;display:block">
+            <span class="search-icon">⌕</span>
+            <input type="text" id="sale-search" placeholder="Search inventory…" oninput="renderSaleItems()" style="width:100%" />
+          </div>
+          <div id="sale-items-grid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px"></div>
+        </div>
+      </div>
+      <div>
+        <div class="panel">
+          <div class="panel-title">Cart</div>
+          <div class="form-group" style="margin-bottom:14px">
+            <label>Customer</label>
+            <select id="sale-customer" class="select-control" style="width:100%" onchange="onSaleCustChange()"><option value="">— Walk-in —</option></select>
+          </div>
+          <div id="cart-container"><div class="cart-empty">No items in cart</div></div>
+
+          <!-- Old Gold Section -->
+          <div class="og-section">
+            <div class="og-title">🥇 Old Gold Exchange</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+              <div class="form-group"><label>Weight (grams)</label><input type="number" id="og-weight" min="0" step="0.01" placeholder="0.00" oninput="updateCartTotals()" /></div>
+              <div class="form-group"><label>Rate per gram (₹)</label><input type="number" id="og-rate" min="0" placeholder="0" oninput="updateCartTotals()" /></div>
+              <div class="form-group"><label>Purity</label><input type="text" id="og-purity" placeholder="e.g. 22K, 18K" /></div>
+              <div class="form-group"><label>Description</label><input type="text" id="og-desc" placeholder="e.g. Old Necklace" /></div>
+            </div>
+            <div style="font-size:12px;color:var(--gold-light);margin-top:8px">Old Gold Value: <span id="og-value-display">₹0</span></div>
+          </div>
+
+          <div class="divider"></div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--text2)">
+            <div style="display:flex;justify-content:space-between"><span>Subtotal</span><span id="cart-sub">₹0</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center">
+              <span>Discount %</span>
+              <input type="number" id="cart-discount" min="0" max="100" value="0" style="width:60px;padding:3px 6px;text-align:right" oninput="updateCartTotals()" />
+            </div>
+            <div style="display:flex;justify-content:space-between"><span>Tax (3% GST)</span><span id="cart-tax">₹0</span></div>
+            <div style="display:flex;justify-content:space-between;color:var(--red)"><span>Old Gold Deduction</span><span id="cart-og-deduct">₹0</span></div>
+          </div>
+          <div class="cart-total" id="cart-total" style="margin-top:12px">₹0</div>
+          <div class="form-group" style="margin-top:12px">
+            <label>Payment Method</label>
+            <select id="sale-payment" class="select-control" style="width:100%">
+              <option>Cash</option><option>UPI</option><option>Card</option><option>NEFT</option><option>Cheque</option>
+            </select>
+          </div>
+          <div class="form-group" style="margin-top:8px"><label>Notes</label><input type="text" id="sale-notes" placeholder="Optional note…" /></div>
+          <!-- Chit Fund Deduction -->
+          <div class="og-section" style="margin-top:12px;background:rgba(39,174,96,0.05);border-color:rgba(39,174,96,0.25)">
+            <div class="og-title" style="color:#4CAF50">🎟 Chit Fund Deduction</div>
+            <div id="chit-info-line" style="font-size:11px;color:var(--text3);margin-bottom:10px">Select a customer to see chit balance</div>
+            <div style="display:flex;gap:8px;align-items:flex-end">
+              <div class="form-group" style="flex:1;margin:0">
+                <label>Redeem Amount (Rs.)</label>
+                <input type="number" id="cart-chit" min="0" placeholder="0" oninput="updateCartTotals()" />
+              </div>
+              <button class="btn btn-outline btn-sm" onclick="useAllChit()">Use All</button>
+            </div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-size:12px;color:#4CAF50;margin-top:6px" id="cart-chit-row">
+            <span>Chit Deduction</span><span id="cart-chit-display">Rs.0</span>
+          </div>
+          <button class="btn btn-gold" style="width:100%;margin-top:16px;justify-content:center" onclick="completeSale()">Complete Sale & Generate Bill</button>
+          <button class="btn btn-outline" style="width:100%;margin-top:8px;justify-content:center" onclick="clearCart()">Clear Cart</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ORDERS -->
+  <div class="page" id="page-orders">
+    <div class="toolbar">
+      <select class="select-control" id="order-filter" onchange="renderOrders()">
+        <option value="">All Orders</option><option>Pending</option><option>Completed</option><option>Cancelled</option>
+      </select>
+      <button class="btn btn-gold" onclick="openOrderModal()" style="margin-left:auto">＋ New Order</button>
+    </div>
+    <div class="panel">
+      <table><thead><tr><th>Order #</th><th>Customer</th><th>Description</th><th>Advance</th><th>Delivery</th><th>Status</th><th>Action</th></tr></thead>
+      <tbody id="orders-body"><tr><td colspan="7" class="loading"><div class="spinner"></div></td></tr></tbody></table>
+    </div>
+  </div>
+
+  <!-- CUSTOMERS -->
+  <div class="page" id="page-customers">
+    <div class="toolbar">
+      <input type="text" id="cust-search" placeholder="Search customers…" oninput="renderCustomers()" style="width:240px;background:var(--surface);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:8px 12px;font-family:'Jost',sans-serif;font-size:12px;outline:none" />
+      <button class="btn btn-gold" onclick="openCustomerModal()" style="margin-left:auto">＋ Add Customer</button>
+    </div>
+    <div class="customer-grid" id="customer-grid"><div class="loading" style="grid-column:1/-1"><div class="spinner"></div>Loading…</div></div>
+  </div>
+
+  <!-- SUPPLIERS -->
+  <div class="page" id="page-suppliers">
+    <div class="toolbar">
+      <button class="btn btn-gold" onclick="openSupplierModal()" style="margin-left:auto">＋ Add Supplier</button>
+    </div>
+    <div class="panel">
+      <table><thead><tr><th>Supplier</th><th>Contact</th><th>Email</th><th>Categories</th><th>Items</th><th>Action</th></tr></thead>
+      <tbody id="suppliers-body"></tbody></table>
+    </div>
+  </div>
+
+  <!-- OLD GOLD LOG -->
+  <div class="page" id="page-oldgold">
+    <div class="panel">
+      <div class="panel-title">Old Gold Received</div>
+      <table><thead><tr><th>Date</th><th>Customer</th><th>Description</th><th>Weight</th><th>Purity</th><th>Rate/g</th><th>Value</th><th>Invoice</th></tr></thead>
+      <tbody id="og-body"></tbody></table>
+    </div>
+  </div>
+
+  <!-- REPORTS -->
+  <div class="page" id="page-reports">
+    <div class="toolbar">
+      <label style="font-size:12px;color:var(--text2);letter-spacing:1px">Report Date:</label>
+      <input type="date" id="report-date" style="width:180px" />
+      <button class="btn btn-gold" onclick="downloadDailyReport()">⬇ Download Daily Report PDF</button>
+    </div>
+    <div class="report-kpi" id="report-kpi"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+      <div class="panel">
+        <div class="panel-title">Monthly Revenue</div>
+        <div class="chart-bar-wrap" id="revenue-chart"></div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Top Selling Categories</div>
+        <div id="top-cat-chart" style="margin-top:12px"></div>
+      </div>
+    </div>
+    <div class="panel mt-16">
+      <div class="panel-title">Sales History</div>
+      <table><thead><tr><th>Invoice</th><th>Items</th><th>Customer</th><th>Date</th><th>Old Gold</th><th>Total</th><th>Payment</th><th>Bill</th></tr></thead>
+      <tbody id="sales-history-body"></tbody></table>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div class="page" id="page-settings">
+    <div style="max-width:640px">
+      <div class="settings-section">
+        <div class="settings-title">Business Information</div>
+        <div class="form-grid">
+          <div class="form-group"><label>Business Name</label><input type="text" id="biz-name" /></div>
+          <div class="form-group"><label>GST Number</label><input type="text" id="biz-gst" /></div>
+          <div class="form-group full"><label>Address</label><textarea id="biz-addr"></textarea></div>
+          <div class="form-group"><label>Phone</label><input type="text" id="biz-phone" /></div>
+          <div class="form-group"><label>Email</label><input type="email" id="biz-email" /></div>
+          <div class="form-group"><label>Invoice Prefix</label><input type="text" id="inv-prefix" /></div>
+        </div>
+        <button class="btn btn-gold mt-16" onclick="saveSettings()">Save Changes</button>
+      </div>
+      <div class="settings-section">
+        <div class="settings-title">Preferences</div>
+        <div class="settings-row">
+          <div><div class="settings-label">Low Stock Alert Threshold</div><div class="settings-desc">Alert when quantity falls below this number</div></div>
+          <input type="number" id="low-stock-threshold" style="width:70px;text-align:center" />
+        </div>
+        <div class="settings-row">
+          <div><div class="settings-label">GST Rate (%)</div><div class="settings-desc">Applied on all sales</div></div>
+          <input type="number" id="gst-rate" style="width:70px;text-align:center" />
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ─── MODALS ────────────────────────────────────────── -->
+<!-- Item Modal -->
+<div class="modal-overlay" id="item-modal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title" id="item-modal-title">Add New Item</div><button class="modal-close" onclick="closeModal('item-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Item Name *</label><input type="text" id="f-name" placeholder="e.g. Diamond Solitaire Ring" /></div>
+        <div class="form-group"><label>SKU</label><input type="text" id="f-sku" placeholder="Auto-generated" /></div>
+        <div class="form-group"><label>Category *</label>
+          <select id="f-cat"><option>Ring</option><option>Necklace</option><option>Bracelet</option><option>Earring</option><option>Pendant</option><option>Bangle</option><option>Chain</option><option>Other</option></select>
+        </div>
+        <div class="form-group"><label>Material *</label>
+          <select id="f-mat"><option>Gold 22K</option><option>Gold 18K</option><option>Gold 14K</option><option>Silver</option><option>Platinum</option><option>Rose Gold</option><option>White Gold</option></select>
+        </div>
+        <div class="form-group"><label>Weight (grams)</label><input type="number" id="f-weight" placeholder="0.00" step="0.01" min="0" /></div>
+        <div class="form-group"><label>Purity / Hallmark</label><input type="text" id="f-purity" placeholder="e.g. BIS 916" /></div>
+        <div class="form-group"><label>Cost Price (₹) *</label><input type="number" id="f-cost" placeholder="0" min="0" /></div>
+        <div class="form-group"><label>Selling Price (₹) *</label><input type="number" id="f-price" placeholder="0" min="0" /></div>
+        <div class="form-group"><label>Quantity *</label><input type="number" id="f-qty" placeholder="0" min="0" value="1" /></div>
+        <div class="form-group"><label>Supplier</label><select id="f-supplier"><option value="">— None —</option></select></div>
+        <div class="form-group"><label>Stones / Gems</label><input type="text" id="f-stones" placeholder="e.g. Diamond, Ruby" /></div>
+        <div class="form-group"><label>Certification</label><input type="text" id="f-cert" placeholder="e.g. GIA, IGI" /></div>
+        <div class="form-group full"><label>Description</label><textarea id="f-desc" placeholder="Item description…"></textarea></div>
+        <div class="form-group full"><label>Icon</label>
+          <select id="f-emoji"><option value="💍">💍 Ring</option><option value="📿">📿 Necklace</option><option value="⌚">⌚ Bracelet</option><option value="👂">👂 Earring</option><option value="🔮">🔮 Pendant</option><option value="💎">💎 Diamond</option><option value="🥇">🥇 Gold</option><option value="🔗">🔗 Chain</option></select>
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('item-modal')">Cancel</button>
+      <button class="btn btn-gold" onclick="saveItem()">Save Item</button>
+    </div>
+  </div>
+</div>
+
+<!-- Customer Modal -->
+<div class="modal-overlay" id="customer-modal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Add Customer</div><button class="modal-close" onclick="closeModal('customer-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Full Name *</label><input type="text" id="cf-name" /></div>
+        <div class="form-group"><label>Phone *</label><input type="tel" id="cf-phone" /></div>
+        <div class="form-group"><label>Email</label><input type="email" id="cf-email" /></div>
+        <div class="form-group"><label>Birthday</label><input type="date" id="cf-bday" /></div>
+        <div class="form-group full"><label>Address</label><textarea id="cf-addr"></textarea></div>
+        <div class="form-group"><label>Anniversary</label><input type="date" id="cf-ann" /></div>
+        <div class="form-group"><label>Notes</label><input type="text" id="cf-notes" placeholder="VIP, preferences…" /></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('customer-modal')">Cancel</button>
+      <button class="btn btn-gold" onclick="saveCustomer()">Save Customer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Supplier Modal -->
+<div class="modal-overlay" id="supplier-modal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">Add Supplier</div><button class="modal-close" onclick="closeModal('supplier-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Company Name *</label><input type="text" id="sf-name" /></div>
+        <div class="form-group"><label>Contact Person</label><input type="text" id="sf-contact" /></div>
+        <div class="form-group"><label>Phone *</label><input type="tel" id="sf-phone" /></div>
+        <div class="form-group"><label>Email</label><input type="email" id="sf-email" /></div>
+        <div class="form-group"><label>Categories</label><input type="text" id="sf-cats" placeholder="Gold, Silver, Diamonds" /></div>
+        <div class="form-group"><label>City</label><input type="text" id="sf-city" placeholder="Mumbai" /></div>
+        <div class="form-group full"><label>Notes</label><textarea id="sf-notes"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('supplier-modal')">Cancel</button>
+      <button class="btn btn-gold" onclick="saveSupplier()">Save Supplier</button>
+    </div>
+  </div>
+</div>
+
+<!-- Item Detail Modal -->
+<div class="modal-overlay" id="detail-modal">
+  <div class="modal" style="width:480px">
+    <div class="modal-header"><div class="modal-title" id="detail-title">Item Details</div><button class="modal-close" onclick="closeModal('detail-modal')">✕</button></div>
+    <div class="modal-body" id="detail-body"></div>
+    <div class="modal-footer" id="detail-footer"></div>
+  </div>
+</div>
+
+<!-- Order Modal -->
+<div class="modal-overlay" id="order-modal">
+  <div class="modal">
+    <div class="modal-header"><div class="modal-title">New Custom Order</div><button class="modal-close" onclick="closeModal('order-modal')">✕</button></div>
+    <div class="modal-body">
+      <div class="form-grid">
+        <div class="form-group"><label>Customer *</label><select id="of-customer" class="select-control" style="width:100%"><option value="">— Walk-in —</option></select></div>
+        <div class="form-group"><label>Item Description *</label><input type="text" id="of-item" /></div>
+        <div class="form-group"><label>Advance Amount (₹)</label><input type="number" id="of-advance" min="0" /></div>
+        <div class="form-group"><label>Expected Delivery</label><input type="date" id="of-delivery" /></div>
+        <div class="form-group full"><label>Special Instructions</label><textarea id="of-notes"></textarea></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModal('order-modal')">Cancel</button>
+      <button class="btn btn-gold" onclick="saveOrder()">Create Order</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// API LAYER
+// ═══════════════════════════════════════════════════════════════
+const api = {
+  async get(url) { const r = await fetch(url); return r.json(); },
+  async post(url, data) { const r = await fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)}); return r.json(); },
+  async put(url, data) { const r = await fetch(url, {method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify(data)}); return r.json(); },
+  async del(url) { const r = await fetch(url, {method:'DELETE'}); return r.json(); },
+};
+
+// ═══════════════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════════════
+let cart = [];
+let allItems = [];
+let allCustomers = [];
+let allSuppliers = [];
+let editingItemId = null;
+let currentView = 'grid';
+let settings = {};
+
+const fmt = n => '₹' + Number(n).toLocaleString('en-IN');
+const fmtDate = d => d ? new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+
+// ═══════════════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════════════
+const pageConfig = {
+  dashboard: { title:'Dashboard', action:'＋ Add Item', fn:'openAddModal()' },
+  inventory: { title:'Inventory', action:'＋ Add Item', fn:'openAddModal()' },
+  sales: { title:'New Sale', action:null },
+  orders: { title:'Orders', action:'＋ New Order', fn:'openOrderModal()' },
+  customers: { title:'Customers', action:'＋ Add Customer', fn:'openCustomerModal()' },
+  suppliers: { title:'Suppliers', action:'＋ Add Supplier', fn:'openSupplierModal()' },
+  oldgold: { title:'Old Gold Log', action:null },
+  reports: { title:'Reports', action:null },
+  settings: { title:'Settings', action:null },
+};
+
+document.querySelectorAll('.nav-item').forEach(el => {
+  el.addEventListener('click', () => navigate(el.dataset.page));
+});
+
+function navigate(page) {
+  document.querySelectorAll('.nav-item').forEach(el => el.classList.toggle('active', el.dataset.page === page));
+  document.querySelectorAll('.page').forEach(el => el.classList.toggle('active', el.id === 'page-'+page));
+  const cfg = pageConfig[page] || {};
+  document.getElementById('topbar-title').textContent = cfg.title || page;
+  const btn = document.getElementById('topbar-action');
+  if (cfg.action) { btn.style.display = ''; btn.textContent = cfg.action; btn.onclick = new Function(cfg.fn); }
+  else btn.style.display = 'none';
+  renderPage(page);
+}
+
+async function renderPage(page) {
+  if (page === 'dashboard') await renderDashboard();
+  if (page === 'inventory') await renderInventory();
+  if (page === 'sales') await renderSalePage();
+  if (page === 'orders') await renderOrders();
+  if (page === 'customers') await renderCustomers();
+  if (page === 'suppliers') await renderSuppliers();
+  if (page === 'oldgold') await renderOldGold();
+  if (page === 'reports') await renderReports();
+  if (page === 'settings') await renderSettings();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════════════════════
+async function renderDashboard() {
+  const stats = await api.get('/api/stats');
+  document.getElementById('inv-count').textContent = stats.total_items;
+
+  document.getElementById('kpi-grid').innerHTML = `
+    <div class="kpi-card"><div class="kpi-icon">◇</div><div class="kpi-label">Total Items</div><div class="kpi-value">${stats.total_items}</div><div class="kpi-sub">${stats.total_items - stats.out_stock} in stock · ${stats.out_stock} out</div></div>
+    <div class="kpi-card"><div class="kpi-icon">₹</div><div class="kpi-label">Inventory Value</div><div class="kpi-value">${fmt(Math.round(stats.total_value))}</div><div class="kpi-sub">At selling price</div></div>
+    <div class="kpi-card"><div class="kpi-icon">◉</div><div class="kpi-label">Month Revenue</div><div class="kpi-value">${fmt(Math.round(stats.month_revenue))}</div><div class="kpi-sub">${stats.total_sales} total transactions</div></div>
+    <div class="kpi-card"><div class="kpi-icon">⚠</div><div class="kpi-label">Low Stock Items</div><div class="kpi-value" style="color:${stats.low_stock>0?'#e74c3c':'var(--gold-light)'}">${stats.low_stock}</div><div class="kpi-sub">${stats.pending_orders} pending orders</div></div>
+  `;
+
+  document.getElementById('dash-recent-body').innerHTML = stats.recent_sales.length
+    ? stats.recent_sales.map(s=>`<tr>
+        <td class="text-gold" style="font-size:11px">${s.invoice_no||'—'}</td>
+        <td>${s.customer_name||'Walk-in'}</td>
+        <td style="font-size:11px;color:var(--text3);max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${(s.items||'').substring(0,40)}</td>
+        <td style="color:var(--gold-light)">${fmt(s.total)}</td>
+        <td><span class="tag tag-green">${s.status}</span></td>
+      </tr>`).join('')
+    : '<tr><td colspan="5" style="text-align:center;padding:24px;color:var(--text3);font-size:12px">No transactions yet</td></tr>';
+
+  document.getElementById('low-stock-list').innerHTML = stats.low_stock_items.length
+    ? stats.low_stock_items.map(i=>`<div style="display:flex;align-items:center;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border2);font-size:12px">
+        <div><span style="margin-right:8px">${i.emoji}</span><span style="color:var(--text2)">${i.name}</span></div>
+        <span class="tag ${i.qty===0?'tag-red':'tag-gold'}">${i.qty===0?'Out':'Low: '+i.qty}</span>
+      </div>`).join('')
+    : '<div style="color:var(--text3);font-size:12px;padding:8px 0">All items well stocked ✓</div>';
+
+  const total = stats.category_distribution.reduce((a,b)=>a+b.count,0)||1;
+  document.getElementById('cat-dist').innerHTML = stats.category_distribution.map(c=>`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px">
+      <div style="font-size:11px;color:var(--text2);width:80px">${c.category}</div>
+      <div style="flex:1;height:6px;background:var(--bg4);border-radius:3px;overflow:hidden">
+        <div style="height:100%;width:${Math.round(c.count/total*100)}%;background:linear-gradient(90deg,var(--gold-dark),var(--gold-light));border-radius:3px"></div>
+      </div>
+      <div style="font-size:11px;color:var(--text3);width:20px;text-align:right">${c.count}</div>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INVENTORY
+// ═══════════════════════════════════════════════════════════════
+async function renderInventory() {
+  document.getElementById('inventory-container').innerHTML = '<div class="loading"><div class="spinner"></div>Loading…</div>';
+  const cat = document.getElementById('inv-filter-cat').value;
+  const mat = document.getElementById('inv-filter-mat').value;
+  const stock = document.getElementById('inv-filter-stock').value;
+  const q = document.getElementById('global-search').value;
+  let url = `/api/items?category=${encodeURIComponent(cat)}&material=${encodeURIComponent(mat)}&stock=${stock}&q=${encodeURIComponent(q)}`;
+  allItems = await api.get(url);
+  document.getElementById('inv-result-count').textContent = `${allItems.length} items`;
+
+  const container = document.getElementById('inventory-container');
+  if (!allItems.length) { container.innerHTML = `<div class="empty-state"><div class="icon">◇</div><p>No items found</p></div>`; return; }
+
+  if (currentView === 'grid') {
+    container.innerHTML = `<div class="inventory-grid">${allItems.map(item=>itemCard(item)).join('')}</div>`;
+  } else {
+    container.innerHTML = `<div class="panel" style="padding:0"><table>
+      <thead><tr><th></th><th>Name</th><th>SKU</th><th>Category</th><th>Material</th><th>Weight</th><th>Price</th><th>Stock</th><th>Action</th></tr></thead>
+      <tbody>${allItems.map(item=>`<tr onclick="showDetail('${item.id}')">
+        <td style="font-size:24px;text-align:center">${item.emoji}</td>
+        <td class="text-gold">${item.name}${item.is_old_gold?'<span class="old-gold-badge" style="margin-left:6px">OLD GOLD</span>':''}</td>
+        <td style="color:var(--text3);font-size:11px">${item.sku}</td>
+        <td>${item.category}</td><td>${item.material}</td>
+        <td style="color:var(--text3)">${item.weight}g</td>
+        <td style="color:var(--gold-light)">${fmt(item.price)}</td>
+        <td>${stockTag(item.qty)}</td>
+        <td onclick="event.stopPropagation()"><button class="btn btn-outline btn-sm" onclick="editItem('${item.id}')">Edit</button></td>
+      </tr>`).join('')}</tbody></table></div>`;
+  }
+}
+
+function itemCard(item) {
+  return `<div class="item-card" onclick="showDetail('${item.id}')">
+    <div class="item-card-img"><span>${item.emoji}</span><div class="item-card-stock">${stockTag(item.qty)}</div></div>
+    <div class="item-card-body">
+      <div class="item-card-name">${item.name}</div>
+      <div class="item-card-sku">${item.sku} · ${item.material}${item.is_old_gold?' · <span style="color:var(--gold)">OLD GOLD</span>':''}</div>
+      <div class="item-card-price">${fmt(item.price)}</div>
+      <div class="item-card-footer"><span>${item.category}</span><span>${item.weight}g</span></div>
+    </div></div>`;
+}
+
+function stockTag(qty) {
+  if (qty===0) return `<span class="tag tag-red">Out</span>`;
+  if (qty<=3) return `<span class="tag tag-gold">Low: ${qty}</span>`;
+  return `<span class="tag tag-green">${qty} pcs</span>`;
+}
+
+function setView(v, btn) {
+  currentView = v;
+  document.querySelectorAll('.view-toggle button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderInventory();
+}
+
+function handleSearch() {
+  const activePage = document.querySelector('.page.active')?.id;
+  if (activePage === 'page-inventory') renderInventory();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ITEM MODAL
+// ═══════════════════════════════════════════════════════════════
+async function openAddModal() {
+  editingItemId = null;
+  document.getElementById('item-modal-title').textContent = 'Add New Item';
+  ['f-name','f-sku','f-weight','f-purity','f-cost','f-price','f-stones','f-cert','f-desc'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('f-qty').value = 1;
+  document.getElementById('f-cat').value = 'Ring';
+  document.getElementById('f-mat').value = 'Gold 22K';
+  document.getElementById('f-emoji').value = '💍';
+  await populateSupplierDropdown('f-supplier');
+  openModal('item-modal');
+}
+
+async function editItem(id) {
+  const item = allItems.find(i=>i.id===id) || await api.get(`/api/items?q=${id}`);
+  const it = allItems.find(i=>i.id===id);
+  if (!it) return;
+  editingItemId = id;
+  document.getElementById('item-modal-title').textContent = 'Edit Item';
+  document.getElementById('f-name').value = it.name;
+  document.getElementById('f-sku').value = it.sku;
+  document.getElementById('f-cat').value = it.category;
+  document.getElementById('f-mat').value = it.material;
+  document.getElementById('f-weight').value = it.weight;
+  document.getElementById('f-purity').value = it.purity||'';
+  document.getElementById('f-cost').value = it.cost;
+  document.getElementById('f-price').value = it.price;
+  document.getElementById('f-qty').value = it.qty;
+  document.getElementById('f-stones').value = it.stones||'';
+  document.getElementById('f-cert').value = it.cert||'';
+  document.getElementById('f-desc').value = it.description||'';
+  document.getElementById('f-emoji').value = it.emoji||'💍';
+  await populateSupplierDropdown('f-supplier', it.supplier_id);
+  openModal('item-modal');
+}
+
+async function saveItem() {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) { showToast('Item name is required','error'); return; }
+  const price = parseFloat(document.getElementById('f-price').value);
+  if (!price) { showToast('Selling price is required','error'); return; }
+  const data = {
+    name, sku: document.getElementById('f-sku').value.trim(),
+    category: document.getElementById('f-cat').value,
+    material: document.getElementById('f-mat').value,
+    weight: parseFloat(document.getElementById('f-weight').value)||0,
+    purity: document.getElementById('f-purity').value.trim(),
+    cost: parseFloat(document.getElementById('f-cost').value)||0,
+    price, qty: parseInt(document.getElementById('f-qty').value)||0,
+    supplier_id: document.getElementById('f-supplier').value||null,
+    stones: document.getElementById('f-stones').value.trim(),
+    cert: document.getElementById('f-cert').value.trim(),
+    description: document.getElementById('f-desc').value.trim(),
+    emoji: document.getElementById('f-emoji').value,
+  };
+  if (editingItemId) {
+    await api.put(`/api/items/${editingItemId}`, data);
+    showToast('Item updated','success');
+  } else {
+    await api.post('/api/items', data);
+    showToast('Item added','success');
+  }
+  closeModal('item-modal');
+  await renderInventory();
+  await renderDashboard();
+}
+
+async function showDetail(id) {
+  const item = allItems.find(i=>i.id===id);
+  if (!item) return;
+  document.getElementById('detail-title').textContent = item.name;
+  document.getElementById('detail-body').innerHTML = `
+    <div style="text-align:center;font-size:72px;margin-bottom:16px;background:var(--bg3);padding:24px;border-radius:var(--radius)">${item.emoji}</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;font-size:12px">
+      ${dfield('SKU',item.sku)}${dfield('Category',item.category)}
+      ${dfield('Material',item.material)}${dfield('Weight',item.weight+'g')}
+      ${dfield('Purity',item.purity||'—')}${dfield('Certifications',item.cert||'—')}
+      ${dfield('Stones',item.stones||'—')}${dfield('Quantity',item.qty)}
+      ${dfield('Cost Price',fmt(item.cost))}${dfield('Selling Price',fmt(item.price))}
+      ${dfield('Margin',(((item.price-item.cost)/item.price)*100).toFixed(1)+'%')}${dfield('Supplier',item.supplier_name||'—')}
+    </div>
+    ${item.description?`<div style="margin-top:16px;padding:12px;background:var(--bg3);border-radius:var(--radius);font-size:12px;color:var(--text2)">${item.description}</div>`:''}
+    ${item.is_old_gold?`<div style="margin-top:12px;padding:10px;background:rgba(201,168,76,0.08);border:1px solid var(--border);border-radius:var(--radius);font-size:11px;color:var(--gold)">🥇 This item was received as old gold from a customer</div>`:''}
+  `;
+  document.getElementById('detail-footer').innerHTML = `
+    <button class="btn btn-outline" onclick="closeModal('detail-modal');editItem('${id}')">Edit</button>
+    <button class="btn btn-danger btn-sm" onclick="deleteItemConfirm('${id}')">Delete</button>
+    <button class="btn btn-gold" onclick="closeModal('detail-modal');navigate('sales')">Sell</button>
+  `;
+  openModal('detail-modal');
+}
+
+function dfield(label, val) {
+  return `<div style="background:var(--bg3);padding:10px 12px;border-radius:var(--radius)">
+    <div style="font-size:9px;letter-spacing:2px;color:var(--text3);text-transform:uppercase;margin-bottom:3px">${label}</div>
+    <div style="color:var(--text2)">${val}</div></div>`;
+}
+
+async function deleteItemConfirm(id) {
+  if (!confirm('Delete this item?')) return;
+  await api.del(`/api/items/${id}`);
+  closeModal('detail-modal');
+  showToast('Item deleted','info');
+  await renderInventory();
+  await renderDashboard();
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SALES
+// ═══════════════════════════════════════════════════════════════
+let saleAllItems = [];
+async function renderSalePage() {
+  allCustomers = await api.get('/api/customers');
+  populateCustDropdown('sale-customer', allCustomers);
+  saleAllItems = await api.get('/api/items?stock=in');
+  renderSaleItems();
+  renderCart();
+}
+
+function renderSaleItems() {
+  const q = document.getElementById('sale-search').value.toLowerCase();
+  const items = saleAllItems.filter(i => i.qty>0 && (!q || i.name.toLowerCase().includes(q) || i.category.toLowerCase().includes(q)));
+  document.getElementById('sale-items-grid').innerHTML = items.map(item=>`
+    <div style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:12px;cursor:pointer;transition:all .2s;text-align:center"
+         onmouseover="this.style.borderColor='var(--gold)'" onmouseout="this.style.borderColor='var(--border2)'"
+         onclick="addToCart('${item.id}')">
+      <div style="font-size:36px;margin-bottom:6px">${item.emoji}</div>
+      <div style="font-size:12px;color:var(--text2);margin-bottom:3px;font-family:'Cormorant Garamond',serif">${item.name}</div>
+      <div style="font-size:11px;color:var(--gold-light)">${fmt(item.price)}</div>
+      <div style="font-size:10px;color:var(--text3);margin-top:2px">Qty: ${item.qty}</div>
+    </div>`).join('') || '<div class="empty-state"><p>No items available</p></div>';
+}
+
+function addToCart(id) {
+  const item = saleAllItems.find(i=>i.id===id);
+  if (!item || item.qty<=0) { showToast('Item out of stock','error'); return; }
+  const existing = cart.find(c=>c.item_id===id);
+  if (existing) { if (existing.qty >= item.qty) { showToast('Max stock reached','error'); return; } existing.qty++; }
+  else cart.push({ item_id:item.id, name:item.name, price:item.price, qty:1, emoji:item.emoji, maxQty:item.qty });
+  renderCart(); showToast(item.name+' added','info');
+}
+
+function renderCart() {
+  const container = document.getElementById('cart-container');
+  if (!cart.length) { container.innerHTML = '<div class="cart-empty">No items in cart</div>'; updateCartTotals(); return; }
+  container.innerHTML = `<div>${cart.map((c,i)=>`
+    <div class="cart-row">
+      <span style="font-size:22px">${c.emoji}</span>
+      <div style="flex:1"><div style="font-size:12px;color:var(--text2)">${c.name}</div><div style="font-size:11px;color:var(--gold-light)">${fmt(c.price)}</div></div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <button onclick="changeCartQty(${i},-1)" style="background:var(--bg4);border:1px solid var(--border);color:var(--text);width:22px;height:22px;border-radius:3px;cursor:pointer">−</button>
+        <span style="font-size:13px;width:20px;text-align:center">${c.qty}</span>
+        <button onclick="changeCartQty(${i},1)" style="background:var(--bg4);border:1px solid var(--border);color:var(--text);width:22px;height:22px;border-radius:3px;cursor:pointer">＋</button>
+      </div>
+      <button onclick="removeFromCart(${i})" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:0 4px">✕</button>
+    </div>`).join('')}</div>`;
+  updateCartTotals();
+}
+
+function changeCartQty(idx, delta) { cart[idx].qty = Math.max(1, Math.min(cart[idx].maxQty, cart[idx].qty+delta)); renderCart(); }
+function removeFromCart(idx) { cart.splice(idx,1); renderCart(); }
+function clearCart() { cart=[]; renderCart(); document.getElementById('og-weight').value=''; document.getElementById('og-rate').value=''; document.getElementById('og-purity').value=''; document.getElementById('og-desc').value=''; const cc=document.getElementById('cart-chit'); if(cc) cc.value=''; document.getElementById('chit-info-line').textContent='Select a customer to see chit balance'; updateCartTotals(); }
+
+function updateCartTotals() {
+  const sub = cart.reduce((s,c)=>s+c.price*c.qty,0);
+  const disc = parseFloat(document.getElementById('cart-discount').value)||0;
+  const gst = parseFloat(settings.gst_rate||3);
+  const ogW = parseFloat(document.getElementById('og-weight').value)||0;
+  const ogR = parseFloat(document.getElementById('og-rate').value)||0;
+  const ogVal = ogW * ogR;
+  const discAmt = sub*disc/100;
+  const taxable = sub - discAmt;
+  const tax = taxable * gst / 100;
+  const total = Math.max(0, Math.round(taxable + tax - ogVal));
+  document.getElementById('cart-sub').textContent = fmt(sub);
+  document.getElementById('cart-tax').textContent = fmt(Math.round(tax));
+  document.getElementById('cart-og-deduct').textContent = ogVal > 0 ? `− ${fmt(Math.round(ogVal))}` : '₹0';
+  document.getElementById('og-value-display').textContent = fmt(Math.round(ogVal));
+  document.getElementById('cart-total').textContent = fmt(total);
+}
+
+async function completeSale() {
+  if (!cart.length) { showToast('Cart is empty','error'); return; }
+  const custEl = document.getElementById('sale-customer');
+  const custId = custEl.value;
+  const custName = custId ? custEl.options[custEl.selectedIndex].text : 'Walk-in';
+  const ogW = parseFloat(document.getElementById('og-weight').value)||0;
+  const ogR = parseFloat(document.getElementById('og-rate').value)||0;
+
+  const chitAmt = parseFloat(document.getElementById('cart-chit')?.value)||0;
+  const payload = {
+    customer_id: custId||null, customer_name: custName,
+    cart, discount: parseFloat(document.getElementById('cart-discount').value)||0,
+    payment_method: document.getElementById('sale-payment').value,
+    notes: document.getElementById('sale-notes').value,
+    old_gold_weight: ogW, old_gold_rate: ogR,
+    old_gold_purity: document.getElementById('og-purity').value,
+    old_gold_desc: document.getElementById('og-desc').value||'Old Gold Received',
+    chit_amount: chitAmt,
+  };
+
+  const result = await api.post('/api/sales', payload);
+  if (result.id) {
+    showToast(`Sale complete — ${result.invoice_no}`, 'success');
+    clearCart();
+    // Auto-download bill
+    window.open(`/api/sales/${result.id}/bill`, '_blank');
+    saleAllItems = await api.get('/api/items?stock=in');
+    renderSaleItems();
+    await renderDashboard();
+  } else {
+    showToast('Sale failed','error');
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// ORDERS
+// ═══════════════════════════════════════════════════════════════
+async function renderOrders() {
+  const status = document.getElementById('order-filter').value;
+  const orders = await api.get(`/api/orders?status=${status}`);
+  document.getElementById('orders-body').innerHTML = orders.length
+    ? orders.map(o=>`<tr>
+        <td class="text-gold">${o.order_no}</td>
+        <td>${o.customer_name}</td>
+        <td>${o.item_description}</td>
+        <td>${fmt(o.advance)}</td>
+        <td style="font-size:11px;color:var(--text3)">${o.delivery_date||'—'}</td>
+        <td><span class="tag ${o.status==='Completed'?'tag-green':o.status==='Cancelled'?'tag-red':'tag-gold'}">${o.status}</span></td>
+        <td style="display:flex;gap:6px">
+          ${o.status==='Pending'?`<button class="btn btn-green btn-sm" onclick="updateOrder('${o.id}','Completed')">Done</button><button class="btn btn-danger btn-sm" onclick="updateOrder('${o.id}','Cancelled')">Cancel</button>`:''}
+        </td>
+      </tr>`).join('')
+    : '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text3)">No orders found</td></tr>';
+}
+
+async function openOrderModal() {
+  allCustomers = await api.get('/api/customers');
+  populateCustDropdown('of-customer', allCustomers);
+  openModal('order-modal');
+}
+
+async function saveOrder() {
+  const custEl = document.getElementById('of-customer');
+  const item = document.getElementById('of-item').value.trim();
+  if (!item) { showToast('Item description required','error'); return; }
+  const custId = custEl.value;
+  await api.post('/api/orders', {
+    customer_id: custId||null,
+    customer_name: custId ? custEl.options[custEl.selectedIndex].text : 'Walk-in',
+    item_description: item,
+    advance: parseFloat(document.getElementById('of-advance').value)||0,
+    delivery_date: document.getElementById('of-delivery').value,
+    notes: document.getElementById('of-notes').value,
+  });
+  closeModal('order-modal');
+  await renderOrders();
+  showToast('Order created','success');
+}
+
+async function updateOrder(id, status) {
+  await api.put(`/api/orders/${id}/status`, {status});
+  await renderOrders();
+  showToast('Order '+status,'success');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CUSTOMERS
+// ═══════════════════════════════════════════════════════════════
+async function renderCustomers() {
+  const q = document.getElementById('cust-search').value;
+  const custs = await api.get(`/api/customers?q=${encodeURIComponent(q)}`);
+  document.getElementById('customer-grid').innerHTML = custs.length
+    ? custs.map(c=>`<div class="customer-card">
+        <div class="avatar">${c.name.charAt(0)}</div>
+        <div style="flex:1">
+          <div class="customer-name">${c.name}</div>
+          <div class="customer-meta">${c.phone}${c.email?' · '+c.email:''}</div>
+          <div class="customer-meta">${c.notes?'★ '+c.notes:''}</div>
+        </div>
+        <div style="text-align:right">
+          <div style="color:var(--gold-light);font-family:'Cormorant Garamond',serif;font-size:15px">${fmt(c.total_spent||0)}</div>
+          <div style="font-size:10px;color:var(--text3)">Total Spent</div>
+          <button class="btn btn-danger btn-sm" style="margin-top:6px" onclick="deleteCustomer('${c.id}')">Remove</button>
+        </div>
+      </div>`).join('')
+    : '<div class="empty-state" style="grid-column:1/-1"><div class="icon">◐</div><p>No customers found</p></div>';
+}
+
+function openCustomerModal() { openModal('customer-modal'); }
+async function saveCustomer() {
+  const name = document.getElementById('cf-name').value.trim();
+  const phone = document.getElementById('cf-phone').value.trim();
+  if (!name||!phone) { showToast('Name and phone required','error'); return; }
+  await api.post('/api/customers', {
+    name, phone, email: document.getElementById('cf-email').value.trim(),
+    address: document.getElementById('cf-addr').value.trim(),
+    birthday: document.getElementById('cf-bday').value,
+    anniversary: document.getElementById('cf-ann').value,
+    notes: document.getElementById('cf-notes').value.trim(),
+  });
+  closeModal('customer-modal');
+  await renderCustomers();
+  showToast('Customer added','success');
+}
+
+async function deleteCustomer(id) {
+  if (!confirm('Remove this customer?')) return;
+  await api.del(`/api/customers/${id}`);
+  await renderCustomers();
+  showToast('Customer removed','info');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SUPPLIERS
+// ═══════════════════════════════════════════════════════════════
+async function renderSuppliers() {
+  allSuppliers = await api.get('/api/suppliers');
+  document.getElementById('suppliers-body').innerHTML = allSuppliers.length
+    ? allSuppliers.map(s=>`<tr>
+        <td class="text-gold">${s.name}</td>
+        <td>${s.contact||'—'}</td>
+        <td style="color:var(--text3);font-size:11px">${s.email||'—'}</td>
+        <td>${s.categories||'—'}</td>
+        <td>${s.item_count} items</td>
+        <td><button class="btn btn-danger btn-sm" onclick="deleteSupplier('${s.id}')">Remove</button></td>
+      </tr>`).join('')
+    : '<tr><td colspan="6" style="text-align:center;padding:24px;color:var(--text3)">No suppliers</td></tr>';
+}
+
+function openSupplierModal() { openModal('supplier-modal'); }
+async function saveSupplier() {
+  const name = document.getElementById('sf-name').value.trim();
+  if (!name) { showToast('Supplier name required','error'); return; }
+  await api.post('/api/suppliers', {
+    name, contact: document.getElementById('sf-contact').value.trim(),
+    phone: document.getElementById('sf-phone').value.trim(),
+    email: document.getElementById('sf-email').value.trim(),
+    categories: document.getElementById('sf-cats').value.trim(),
+    city: document.getElementById('sf-city').value.trim(),
+    notes: document.getElementById('sf-notes').value.trim(),
+  });
+  closeModal('supplier-modal');
+  await renderSuppliers();
+  showToast('Supplier added','success');
+}
+
+async function deleteSupplier(id) {
+  if (!confirm('Remove supplier?')) return;
+  await api.del(`/api/suppliers/${id}`);
+  await renderSuppliers();
+  showToast('Supplier removed','info');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// OLD GOLD LOG
+// ═══════════════════════════════════════════════════════════════
+async function renderOldGold() {
+  const logs = await api.get('/api/old-gold');
+  const totalW = logs.reduce((a,b)=>a+(b.weight||0),0);
+  const totalV = logs.reduce((a,b)=>a+(b.value||0),0);
+  document.getElementById('og-body').innerHTML = logs.length
+    ? logs.map(og=>`<tr>
+        <td style="font-size:11px;color:var(--text3)">${fmtDate(og.received_at)}</td>
+        <td class="text-gold">${og.customer_name}</td>
+        <td>${og.description}</td>
+        <td>${og.weight}g</td>
+        <td>${og.purity||'—'}</td>
+        <td>${fmt(og.rate_per_gram)}/g</td>
+        <td style="color:var(--gold-light)">${fmt(og.value)}</td>
+        <td style="font-size:11px;color:var(--text3)">${og.sale_id?'Invoice attached':'—'}</td>
+      </tr>`).join('')
+    + `<tr style="background:var(--surface2)"><td colspan="3" style="font-size:12px;color:var(--text3)">Total</td>
+       <td style="color:var(--gold)">${totalW.toFixed(2)}g</td>
+       <td colspan="2"></td><td style="color:var(--gold-light);font-weight:500">${fmt(Math.round(totalV))}</td><td></td></tr>`
+    : '<tr><td colspan="8" style="text-align:center;padding:40px;color:var(--text3)">No old gold received yet</td></tr>';
+}
+
+// ═══════════════════════════════════════════════════════════════
+// REPORTS
+// ═══════════════════════════════════════════════════════════════
+async function renderReports() {
+  const today = new Date().toISOString().slice(0,10);
+  if (!document.getElementById('report-date').value) document.getElementById('report-date').value = today;
+
+  const stats = await api.get('/api/stats');
+  const sales = await api.get('/api/sales?limit=100');
+
+  const totalRev = sales.reduce((a,b)=>a+b.total,0);
+  const totalTax = sales.reduce((a,b)=>a+b.tax,0);
+  const avgSale = sales.length ? totalRev/sales.length : 0;
+  document.getElementById('report-kpi').innerHTML = `
+    <div class="kpi-card"><div class="kpi-label">Total Revenue</div><div class="kpi-value">${fmt(Math.round(totalRev))}</div><div class="kpi-sub">${sales.length} sales</div></div>
+    <div class="kpi-card"><div class="kpi-label">Total GST Collected</div><div class="kpi-value" style="font-size:28px">${fmt(Math.round(totalTax))}</div><div class="kpi-sub">3% on taxable value</div></div>
+    <div class="kpi-card"><div class="kpi-label">Avg Sale Value</div><div class="kpi-value" style="font-size:28px">${fmt(Math.round(avgSale))}</div><div class="kpi-sub">Per transaction</div></div>
+  `;
+
+  // Monthly chart
+  const monthly = stats.monthly_revenue.slice().reverse();
+  const maxV = Math.max(...monthly.map(m=>m.revenue),1);
+  document.getElementById('revenue-chart').innerHTML = monthly.map(m=>{
+    const h = Math.round((m.revenue/maxV)*120);
+    const mo = m.month ? m.month.slice(5) : '';
+    return `<div class="chart-bar-col">
+      <div class="chart-bar-val">${m.revenue>0?'₹'+Math.round(m.revenue/1000)+'k':''}</div>
+      <div class="chart-bar" style="height:${h}px"></div>
+      <div class="chart-bar-label">${mo}</div>
+    </div>`;
+  }).join('') || '<div style="color:var(--text3);font-size:12px">No data</div>';
+
+  // Category chart from all sales
+  const catSales = {};
+  sales.forEach(s => { /* we don't have per-cat from list, skip */ });
+  document.getElementById('top-cat-chart').innerHTML = stats.category_distribution.map(c=>`
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+      <div style="width:80px;font-size:11px;color:var(--text2)">${c.category}</div>
+      <div style="flex:1;height:8px;background:var(--bg4);border-radius:4px;overflow:hidden">
+        <div style="height:100%;width:${Math.round(c.count/Math.max(...stats.category_distribution.map(x=>x.count),1)*100)}%;background:linear-gradient(90deg,var(--gold-dark),var(--gold-light));border-radius:4px"></div>
+      </div>
+      <div style="font-size:11px;color:var(--gold-light);width:60px;text-align:right">${c.count} items</div>
+    </div>`).join('');
+
+  // Sales history
+  document.getElementById('sales-history-body').innerHTML = sales.map((s,i)=>`<tr>
+    <td class="text-gold" style="font-size:11px">${s.invoice_no||'—'}</td>
+    <td style="font-size:11px;color:var(--text2);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${(s.items_summary||'').substring(0,40)}</td>
+    <td>${s.customer_name||'Walk-in'}</td>
+    <td style="color:var(--text3);font-size:11px">${fmtDate(s.sale_date)}</td>
+    <td>${s.old_gold_weight>0?`<span class="tag tag-gold">${s.old_gold_weight}g</span>`:'—'}</td>
+    <td style="color:var(--gold-light)">${fmt(s.total)}</td>
+    <td><span class="tag tag-blue">${s.payment_method}</span></td>
+    <td><button class="btn btn-outline btn-sm" onclick="downloadBill('${s.id}')">⬇ Bill</button></td>
+  </tr>`).join('') || '<tr><td colspan="8" style="text-align:center;padding:24px;color:var(--text3)">No sales yet</td></tr>';
+}
+
+function downloadBill(saleId) { window.open(`/api/sales/${saleId}/bill`, '_blank'); }
+
+function downloadDailyReport() {
+  const date = document.getElementById('report-date').value;
+  if (!date) { showToast('Select a date first','error'); return; }
+  window.open(`/api/reports/daily?date=${date}`, '_blank');
+  showToast('Generating report…','info');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// SETTINGS
+// ═══════════════════════════════════════════════════════════════
+async function renderSettings() {
+  settings = await api.get('/api/settings');
+  document.getElementById('biz-name').value = settings.business_name||'';
+  document.getElementById('biz-gst').value = settings.gst_number||'';
+  document.getElementById('biz-addr').value = settings.address||'';
+  document.getElementById('biz-phone').value = settings.phone||'';
+  document.getElementById('biz-email').value = settings.email||'';
+  document.getElementById('inv-prefix').value = settings.invoice_prefix||'INV';
+  document.getElementById('low-stock-threshold').value = settings.low_stock_threshold||'3';
+  document.getElementById('gst-rate').value = settings.gst_rate||'3';
+}
+
+async function saveSettings() {
+  const data = {
+    business_name: document.getElementById('biz-name').value,
+    gst_number: document.getElementById('biz-gst').value,
+    address: document.getElementById('biz-addr').value,
+    phone: document.getElementById('biz-phone').value,
+    email: document.getElementById('biz-email').value,
+    invoice_prefix: document.getElementById('inv-prefix').value,
+    low_stock_threshold: document.getElementById('low-stock-threshold').value,
+    gst_rate: document.getElementById('gst-rate').value,
+  };
+  await api.put('/api/settings', data);
+  settings = { ...settings, ...data };
+  showToast('Settings saved','success');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════════════
+async function populateSupplierDropdown(id, selected='') {
+  const supp = await api.get('/api/suppliers');
+  document.getElementById(id).innerHTML = '<option value="">— None —</option>' +
+    supp.map(s=>`<option value="${s.id}" ${s.id===selected?'selected':''}>${s.name}</option>`).join('');
+}
+
+function populateCustDropdown(id, custs) {
+  document.getElementById(id).innerHTML = '<option value="">— Walk-in —</option>' +
+    custs.map(c=>`<option value="${c.id}">${c.name}</option>`).join('');
+}
+
+function openModal(id) { document.getElementById(id).classList.add('open'); }
+function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+
+document.querySelectorAll('.modal-overlay').forEach(el=>{
+  el.addEventListener('click', e=>{ if(e.target===el) el.classList.remove('open'); });
+});
+
+function showToast(msg, type='info') {
+  const icons = { success:'✓', error:'✕', info:'◈' };
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${icons[type]||'◈'}</span>${msg}`;
+  document.getElementById('toast-container').appendChild(t);
+  setTimeout(()=>{ t.style.opacity='0'; t.style.transform='translateX(30px)'; t.style.transition='all .3s'; setTimeout(()=>t.remove(),300); }, 3000);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+// ── Chit helpers for sale page ────────────────────────────
+let _currentChitBalance = 0;
+async function onSaleCustChange() {
+  const cid   = document.getElementById('sale-customer').value;
+  const infoEl = document.getElementById('chit-info-line');
+  const chitEl  = document.getElementById('cart-chit');
+  if (!cid) {
+    _currentChitBalance = 0;
+    infoEl.textContent = 'Select a customer to see chit balance';
+    if (chitEl) chitEl.value = '';
+    updateCartTotals();
+    return;
+  }
+  const data = await api.get('/api/customers/' + cid + '/chit');
+  _currentChitBalance = data.balance || 0;
+  infoEl.innerHTML = _currentChitBalance > 0
+    ? '<span style="color:#4CAF50">🎟 Available: <strong>Rs.' + Number(_currentChitBalance).toLocaleString('en-IN') + '</strong></span>'
+    : '<span style="color:var(--text3)">No chit balance for this customer</span>';
+}
+
+function useAllChit() {
+  const custEl = document.getElementById('sale-customer');
+  if (!custEl.value) { showToast('Select a customer first', 'error'); return; }
+  if (!_currentChitBalance) { showToast('No chit balance available', 'info'); return; }
+  const sub = cart.reduce((s, c) => s + c.price * c.qty, 0);
+  const chitEl = document.getElementById('cart-chit');
+  chitEl.value = Math.min(_currentChitBalance, Math.round(sub));
+  updateCartTotals();
+  showToast('Full chit balance applied', 'info');
+}
+
+async function init() {
+  // Seed sample data if empty
+  await fetch('/api/seed', {method:'POST'});
+  settings = await api.get('/api/settings');
+  await navigate('dashboard');
+  const inv = await api.get('/api/items');
+  document.getElementById('inv-count').textContent = inv.filter(i=>!i.is_old_gold).length;
+}
+
+init();
+</script>
+</body>
+</html>
