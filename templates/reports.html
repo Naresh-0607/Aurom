@@ -4,700 +4,457 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Aurum — Reports</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet"/>
 <style>
-:root{
-  --gold:#C9A84C;--gold-light:#E8C97A;--gold-dark:#8B6914;
-  --bg:#0D0C0A;--bg2:#131210;--bg3:#1A1814;--bg4:#211F1A;
-  --surface:#1E1C17;--surface2:#252319;
-  --border:rgba(201,168,76,.18);--border2:rgba(201,168,76,.08);
-  --text:#F0EAD8;--text2:#B8AD95;--text3:#7A7260;
-  --red:#C0392B;--green:#27AE60;--radius:6px;
-}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:'Jost',sans-serif;font-weight:300;min-height:100vh}
-.topbar{height:64px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 32px;gap:20px;position:sticky;top:0;z-index:50}
-.logo{font-family:'Cormorant Garamond',serif;font-size:22px;letter-spacing:6px;color:var(--gold-light);text-decoration:none}
-.nav-links{display:flex;gap:4px;margin-left:8px}
-.nav-links a{padding:7px 14px;border-radius:var(--radius);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);text-decoration:none;transition:all .2s}
-.nav-links a:hover{color:var(--gold-light);background:rgba(201,168,76,.06)}
-.nav-links a.active{color:var(--gold-light);background:rgba(201,168,76,.1);border:1px solid var(--border)}
-.page-title{font-family:'Cormorant Garamond',serif;font-size:18px;letter-spacing:3px;color:var(--text2);margin-left:auto}
-.container{padding:32px;max-width:1400px;margin:0 auto}
-/* Tabs */
-.tabs{display:flex;gap:0;margin-bottom:28px;border-bottom:1px solid var(--border2)}
-.tab{padding:12px 22px;font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);cursor:pointer;border-bottom:2px solid transparent;transition:all .2s;margin-bottom:-1px;user-select:none}
-.tab:hover{color:var(--gold-light)}
-.tab.active{color:var(--gold-light);border-bottom-color:var(--gold)}
-/* Forms */
-input,select,textarea{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:8px 12px;font-family:'Jost',sans-serif;font-size:12px;font-weight:300;outline:none;transition:border-color .2s;width:100%}
-input:focus,select:focus,textarea:focus{border-color:var(--gold)}
-input::placeholder,textarea::placeholder{color:var(--text3)}
-select option{background:var(--bg3)}
-.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 18px;border-radius:var(--radius);font-family:'Jost',sans-serif;font-size:11px;font-weight:400;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;border:none;transition:all .2s}
-.btn-gold{background:var(--gold);color:var(--bg)}.btn-gold:hover{background:var(--gold-light)}
-.btn-outline{background:transparent;color:var(--gold);border:1px solid var(--border)}.btn-outline:hover{border-color:var(--gold);background:rgba(201,168,76,.08)}
-.btn-green{background:var(--green);color:#fff}.btn-green:hover{background:#219a52}
+:root{
+  --g:#C9A84C;--gl:#E8C97A;--gd:#8B6914;
+  --bg:#0D0C0A;--b2:#131210;--b3:#1A1814;--b4:#211F1A;
+  --s1:#1E1C17;--s2:#252319;
+  --bd:rgba(201,168,76,.18);--b2d:rgba(201,168,76,.07);
+  --t1:#F0EAD8;--t2:#B8AD95;--t3:#7A7260;
+  --red:#C0392B;--grn:#27AE60;--r:6px;
+}
+body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;font-weight:300;min-height:100vh;display:flex;flex-direction:column}
+
+/* ── TOPBAR ─────────────────────────────────────────────── */
+.topbar{height:58px;background:var(--b2);border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 28px;gap:6px;position:sticky;top:0;z-index:100;flex-shrink:0}
+.logo{font-family:'Playfair Display',serif;font-size:20px;letter-spacing:5px;color:var(--gl);text-decoration:none;margin-right:8px}
+.nav-a{padding:6px 14px;border-radius:var(--r);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);text-decoration:none;transition:all .2s}
+.nav-a:hover{color:var(--gl);background:rgba(201,168,76,.06)}
+.nav-a.on{color:var(--gl);background:rgba(201,168,76,.1);border:1px solid var(--bd)}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:11px;color:var(--t3)}
+.live-dot{width:6px;height:6px;background:#4CAF50;border-radius:50%;display:inline-block;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── LAYOUT ─────────────────────────────────────────────── */
+.shell{display:grid;grid-template-columns:280px 1fr;min-height:calc(100vh - 58px)}
+
+/* ── LEFT SIDEBAR ─────────────────────────────────────────── */
+.left-panel{background:var(--b2);border-right:1px solid var(--bd);display:flex;flex-direction:column;overflow-y:auto}
+.lp-sec{padding:16px 16px 8px;border-bottom:1px solid var(--b2d)}
+.lp-title{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--t3);margin-bottom:10px;font-weight:500}
+.period-btns{display:flex;flex-direction:column;gap:3px}
+.period-btn{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:var(--r);cursor:pointer;font-size:12px;color:var(--t2);transition:all .2s;border:1px solid transparent}
+.period-btn:hover{color:var(--gl);background:rgba(201,168,76,.05)}
+.period-btn.on{color:var(--gl);background:rgba(201,168,76,.1);border-color:var(--bd)}
+.period-btn .pb-icon{font-size:16px;width:20px;text-align:center;flex-shrink:0}
+.period-btn .pb-label{flex:1}
+.period-btn .pb-sub{font-size:9px;color:var(--t3);margin-top:1px}
+
+.date-controls{padding:12px 16px;border-bottom:1px solid var(--b2d)}
+.dc-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-bottom:8px;font-weight:500}
+.date-row{display:flex;flex-direction:column;gap:6px}
+.date-input-wrap{display:flex;flex-direction:column;gap:3px}
+.dc-lbl{font-size:9px;color:var(--t3)}
+.inp{background:var(--b3);border:1px solid var(--bd);color:var(--t1);border-radius:var(--r);padding:7px 10px;font-family:'Inter',sans-serif;font-size:11px;font-weight:300;outline:none;transition:border-color .2s;width:100%}
+.inp:focus{border-color:var(--g)}
+.inp::placeholder{color:var(--t3)}
+select.inp option{background:var(--b3)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 16px;border-radius:var(--r);font-family:'Inter',sans-serif;font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border:none;transition:all .2s}
+.btn-g{background:var(--g);color:var(--bg)}.btn-g:hover{background:var(--gl)}
+.btn-out{background:transparent;color:var(--g);border:1px solid var(--bd)}.btn-out:hover{border-color:var(--g);background:rgba(201,168,76,.08)}
 .btn-sm{padding:5px 12px;font-size:10px}
-label{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--text3)}
-.form-group{display:flex;flex-direction:column;gap:5px;margin-bottom:14px}
-.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-/* KPI */
-.kpi-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:14px;margin-bottom:28px}
-.kpi-card{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:16px 14px;position:relative;overflow:hidden}
-.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold-dark),var(--gold-light))}
-.kpi-label{font-size:7px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:7px}
-.kpi-value{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:300;color:var(--gold-light);line-height:1}
-.kpi-sub{font-size:9px;color:var(--text3);margin-top:4px}
-/* Panels */
-.panel{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:24px;margin-bottom:24px}
-.panel-title{font-family:'Cormorant Garamond',serif;font-size:16px;letter-spacing:2px;color:var(--gold-light);margin-bottom:18px;display:flex;align-items:center;gap:10px}
-.panel-title::after{content:'';flex:1;height:1px;background:var(--border2)}
-/* Chart */
-.chart-bars{display:flex;align-items:flex-end;gap:12px;height:150px;padding:10px 0}
-.bar-col{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1}
-.bar-fill{width:100%;background:linear-gradient(180deg,var(--gold-light),var(--gold-dark));border-radius:3px 3px 0 0;transition:height .6s ease;min-height:3px}
-.bar-label{font-size:8px;color:var(--text3);letter-spacing:.5px}
-.bar-val{font-size:8px;color:var(--gold)}
-/* Tables */
-table{width:100%;border-collapse:collapse;font-size:12px}
-thead th{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding:9px 12px;text-align:left;border-bottom:1px solid var(--border2)}
-tbody tr{border-bottom:1px solid var(--border2);transition:background .15s}
+.btn-full{width:100%;margin-top:6px}
+
+/* Quick summary cards in sidebar */
+.lp-kpis{padding:12px 16px;display:flex;flex-direction:column;gap:6px}
+.sk{background:var(--b3);border:1px solid var(--b2d);border-radius:var(--r);padding:10px 12px}
+.sk-lbl{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-bottom:3px}
+.sk-val{font-family:'Playfair Display',serif;font-size:18px;color:var(--gl);line-height:1}
+.sk-sub{font-size:9px;color:var(--t3);margin-top:2px}
+
+/* ── MAIN CONTENT ─────────────────────────────────────────── */
+.main-content{overflow-y:auto;display:flex;flex-direction:column}
+.mc-empty{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:var(--t3)}
+.mc-empty-icon{font-size:52px;opacity:.2}
+.mc-empty-txt{font-size:12px;letter-spacing:2px;text-transform:uppercase}
+
+/* Report preview wrapper */
+.report-wrap{flex:1;padding:24px 28px}
+.rw-header{display:flex;align-items:center;gap:12px;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--b2d)}
+.rw-title{font-family:'Playfair Display',serif;font-size:20px;color:var(--gl);flex:1}
+.rw-subtitle{font-size:11px;color:var(--t3);margin-top:2px}
+
+/* Download strip */
+.dl-strip{background:var(--s1);border-top:1px solid var(--bd);padding:14px 28px;display:flex;align-items:center;gap:12px;flex-shrink:0}
+.dl-strip-txt{font-size:11px;color:var(--t3);flex:1}
+
+/* ── KPI ROW ──────────────────────────────────────────────── */
+.kpi-row{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-bottom:20px}
+.kc{background:var(--s1);border:1px solid var(--b2d);border-radius:var(--r);padding:14px;position:relative;overflow:hidden}
+.kc::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gd),var(--gl))}
+.kc-lbl{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-bottom:6px}
+.kc-val{font-family:'Playfair Display',serif;font-size:20px;color:var(--gl);line-height:1}
+.kc-sub{font-size:9px;color:var(--t3);margin-top:3px}
+
+/* ── CHART ────────────────────────────────────────────────── */
+.chart-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
+.panel{background:var(--s1);border:1px solid var(--b2d);border-radius:var(--r);padding:18px}
+.panel-title{font-family:'Playfair Display',serif;font-size:13px;color:var(--gl);letter-spacing:1px;margin-bottom:14px;display:flex;align-items:center;gap:8px}
+.panel-title::after{content:'';flex:1;height:1px;background:var(--b2d)}
+.bar-chart{display:flex;align-items:flex-end;gap:8px;height:100px}
+.bc-col{display:flex;flex-direction:column;align-items:center;gap:4px;flex:1}
+.bc-bar{width:100%;background:linear-gradient(180deg,var(--gl),var(--gd));border-radius:3px 3px 0 0;min-height:3px;transition:height .6s ease}
+.bc-lbl{font-size:8px;color:var(--t3)}
+.bc-val{font-size:8px;color:var(--g)}
+
+/* ── TABLES ───────────────────────────────────────────────── */
+.tbl-panel{background:var(--s1);border:1px solid var(--b2d);border-radius:var(--r);margin-bottom:16px}
+.tbl-head{padding:14px 18px;border-bottom:1px solid var(--b2d);display:flex;justify-content:space-between;align-items:center}
+.tbl-title{font-family:'Playfair Display',serif;font-size:13px;color:var(--gl);letter-spacing:1px}
+.tbl-count{font-size:10px;color:var(--t3)}
+table{width:100%;border-collapse:collapse;font-size:11px}
+thead th{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--t3);padding:9px 14px;text-align:left;border-bottom:1px solid var(--b2d)}
+thead th.r{text-align:right}
+tbody tr{border-bottom:1px solid var(--b2d);transition:background .15s}
 tbody tr:hover{background:rgba(201,168,76,.03)}
-tbody td{padding:10px 12px;color:var(--text2)}
-.tag{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:8px;letter-spacing:1px;text-transform:uppercase;font-weight:500}
-.tag-gold{background:rgba(201,168,76,.15);color:var(--gold);border:1px solid rgba(201,168,76,.3)}
-.tag-green{background:rgba(39,174,96,.12);color:#4CAF50;border:1px solid rgba(39,174,96,.2)}
-.tag-red{background:rgba(192,57,43,.12);color:#e74c3c;border:1px solid rgba(192,57,43,.2)}
-.tag-blue{background:rgba(52,152,219,.12);color:#5dade2;border:1px solid rgba(52,152,219,.2)}
-/* Daily card */
-.daily-card{background:linear-gradient(135deg,var(--bg3),var(--surface));border:1px solid var(--border);border-radius:var(--radius);padding:28px 32px;display:flex;align-items:center;gap:24px;margin-bottom:24px}
-.daily-card-icon{font-size:48px;opacity:.7}
-.daily-card-text h3{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--gold-light);letter-spacing:2px;margin-bottom:6px}
-.daily-card-text p{font-size:12px;color:var(--text3);letter-spacing:.5px;line-height:1.6}
-/* Chit balance */
-.chit-bal{background:rgba(39,174,96,.1);border:1px solid rgba(39,174,96,.25);color:#4CAF50;border-radius:var(--radius);padding:8px 14px;font-size:12px;display:inline-flex;align-items:center;gap:8px}
-/* Misc */
-.toolbar-row{display:flex;align-items:center;gap:12px;margin-bottom:16px;flex-wrap:wrap}
-.empty-state{text-align:center;padding:60px 20px;color:var(--text3)}
-.empty-icon{font-size:40px;margin-bottom:12px;opacity:.3}
-.loading{display:flex;align-items:center;justify-content:center;padding:40px;color:var(--text3);font-size:12px;letter-spacing:2px}
-.spinner{width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite;margin-right:10px}
+tbody td{padding:9px 14px;color:var(--t2)}
+tbody td.r{text-align:right}
+.tag{display:inline-flex;align-items:center;padding:1px 7px;border-radius:20px;font-size:8px;letter-spacing:1px;text-transform:uppercase;font-weight:500}
+.tg{background:rgba(201,168,76,.12);color:var(--g);border:1px solid rgba(201,168,76,.25)}
+.tb{background:rgba(52,152,219,.1);color:#5dade2;border:1px solid rgba(52,152,219,.2)}
+.tr{background:rgba(192,57,43,.1);color:#e74c3c;border:1px solid rgba(192,57,43,.2)}
+.tgrn{background:rgba(39,174,96,.1);color:#4CAF50;border:1px solid rgba(39,174,96,.2)}
+.empty-row{text-align:center;padding:24px;color:var(--t3);font-size:11px;font-style:italic}
+
+/* Toast */
+#tc{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--s2);border:1px solid var(--bd);color:var(--t1);padding:10px 16px;border-radius:var(--r);font-size:11px;letter-spacing:.5px;box-shadow:0 8px 32px rgba(0,0,0,.7);display:flex;align-items:center;gap:8px;animation:slr .3s ease}
+.toast.success{border-left:3px solid var(--grn)}.toast.error{border-left:3px solid var(--red)}.toast.info{border-left:3px solid var(--g)}
+@keyframes slr{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}
+.loading{display:flex;align-items:center;justify-content:center;padding:40px;color:var(--t3);font-size:11px;letter-spacing:2px}
+.spinner{width:16px;height:16px;border:2px solid var(--bd);border-top-color:var(--g);border-radius:50%;animation:spin .7s linear infinite;margin-right:8px}
 @keyframes spin{to{transform:rotate(360deg)}}
-#toast-container{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:10px}
-.toast{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:12px 18px;border-radius:var(--radius);font-size:12px;letter-spacing:.5px;box-shadow:0 8px 40px rgba(0,0,0,.7);display:flex;align-items:center;gap:10px;animation:slideRight .3s ease}
-.toast.success{border-left:3px solid var(--green)}.toast.error{border-left:3px solid var(--red)}.toast.info{border-left:3px solid var(--gold)}
-@keyframes slideRight{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
-
-/* Preview Modal */
-.preview-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:300;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
-.preview-overlay.open{display:flex;animation:fadeIn .25s ease}
-.preview-panel{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);width:90vw;max-width:1200px;height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.8)}
-.preview-header{padding:16px 24px;border-bottom:1px solid var(--border2);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
-.preview-title{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--gold-light);letter-spacing:2px}
-.preview-close{background:none;border:none;color:var(--text3);font-size:22px;cursor:pointer;line-height:1;padding:4px;border-radius:4px;transition:color .2s}
-.preview-close:hover{color:var(--text)}
-.preview-body{flex:1;overflow:hidden;padding:0}
-#pdf-preview{width:100%;height:100%;border:none;background:white}
-.preview-footer{padding:16px 24px;border-top:1px solid var(--border2);display:flex;gap:12px;justify-content:flex-end;flex-shrink:0}
-
 </style>
 </head>
 <body>
 
 <div class="topbar">
   <a href="/" class="logo">Aurum</a>
-  <div class="nav-links">
-    <a href="/">◈ Dashboard</a>
-    <a href="/bills">◎ Bills</a>
-    <a href="/reports" class="active">◆ Reports</a>
+  <a href="/" class="nav-a">◈ Dashboard</a>
+  <a href="/bills" class="nav-a">◎ Bills</a>
+  <a href="/reports" class="nav-a on">◆ Reports</a>
+  <div class="tb-right">
+    <span id="gp-label">—</span>
+    <span id="gp-live"></span>
   </div>
-  <span class="page-title">Reports &amp; Analytics</span>
 </div>
 
-<div class="container">
-
-  <div class="tabs">
-    <div class="tab active"  data-tab="overview"  onclick="switchTab(this)">Overview</div>
-    <div class="tab"         data-tab="daily"     onclick="switchTab(this)">Daily Report</div>
-    <div class="tab"         data-tab="restock"   onclick="switchTab(this)">Restock</div>
-    <div class="tab"         data-tab="chit"      onclick="switchTab(this)">Chit Funds</div>
-    <div class="tab"         data-tab="oldgold"   onclick="switchTab(this)">Old Gold</div>
-  </div>
-
-  <!-- ═══════════ OVERVIEW ════════════════════════════════ -->
-  <div id="tab-overview">
-    <div class="kpi-grid" id="ov-kpi">
-      <div class="loading" style="grid-column:1/-1"><div class="spinner"></div>Loading…</div>
-    </div>
-    <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:24px">
-      <div class="panel">
-        <div class="panel-title">Monthly Revenue</div>
-        <div class="chart-bars" id="ov-monthly"></div>
-      </div>
-      <div class="panel">
-        <div class="panel-title">Category Distribution</div>
-        <div id="ov-cats" style="margin-top:8px"></div>
-      </div>
-    </div>
-    <div class="panel">
-      <div class="panel-title">Sales History</div>
-      <div class="toolbar-row">
-        <input type="text" id="hist-q" placeholder="Search invoice / customer…" style="width:220px" oninput="filterHistory()"/>
-        <select id="hist-pay" style="width:130px" onchange="filterHistory()">
-          <option value="">All Payments</option>
-          <option>Cash</option><option>UPI</option><option>Card</option><option>NEFT</option><option>Cheque</option>
-        </select>
-        <span style="margin-left:auto;font-size:11px;color:var(--text3)" id="hist-count"></span>
-      </div>
-      <table>
-        <thead><tr><th>Invoice</th><th>Items</th><th>Customer</th><th>Date</th><th>Old Gold</th><th>Chit</th><th>Total</th><th>Pay</th><th>PDF</th></tr></thead>
-        <tbody id="hist-body"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- ═══════════ DAILY REPORT ═════════════════════════════ -->
-  <div id="tab-daily" style="display:none">
-    <div class="daily-card">
-      <div class="daily-card-icon">📊</div>
-      <div class="daily-card-text">
-        <h3>Daily PDF Report</h3>
-        <p>Full PDF with sales summary, KPIs, old gold, restock activity,<br/>chit fund usage and low stock alerts for any selected date.</p>
-      </div>
-      <div style="margin-left:auto;display:flex;flex-direction:column;gap:10px;align-items:flex-end">
-        <input type="date" id="daily-date" style="width:180px" onchange="previewDay()"/>
-        <button class="btn btn-gold" onclick="downloadDailyReport()">⬇ Download PDF</button>
-      </div>
-    </div>
-    <div id="daily-kpi" style="margin-bottom:24px"></div>
-    <div class="panel">
-      <div class="panel-title">Day Preview</div>
-      <div id="daily-preview"><p style="font-size:12px;color:var(--text3)">Select a date to preview.</p></div>
-    </div>
-  </div>
-
-  <!-- ═══════════ RESTOCK ════════════════════════════════════ -->
-  <div id="tab-restock" style="display:none">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px">
-      <div class="panel">
-        <div class="panel-title">Restock an Item</div>
-        <div class="form-group">
-          <label>Select Item</label>
-          <select id="rs-item" onchange="onRestockItemChange()"><option value="">— Choose item —</option></select>
+<div class="shell">
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    <div class="lp-sec">
+      <div class="lp-title">Report Period</div>
+      <div class="period-btns">
+        <div class="period-btn on" data-period="today" onclick="setPeriod(this)">
+          <span class="pb-icon">◈</span>
+          <div><div class="pb-label">Today</div><div class="pb-sub">Current day's activity</div></div>
         </div>
-        <div id="rs-item-info" style="margin-bottom:12px"></div>
-        <div class="form-grid">
-          <div class="form-group"><label>Qty to Add *</label><input type="number" id="rs-qty" min="1" placeholder="e.g. 5"/></div>
-          <div class="form-group"><label>Cost per Unit (Rs.)</label><input type="number" id="rs-cost" min="0" placeholder="0"/></div>
+        <div class="period-btn" data-period="yesterday" onclick="setPeriod(this)">
+          <span class="pb-icon">◇</span>
+          <div><div class="pb-label">Yesterday</div><div class="pb-sub">Previous day</div></div>
         </div>
-        <div class="form-group">
-          <label>Supplier</label>
-          <select id="rs-supplier"><option value="">— Same as item —</option></select>
+        <div class="period-btn" data-period="weekly" onclick="setPeriod(this)">
+          <span class="pb-icon">◉</span>
+          <div><div class="pb-label">This Week</div><div class="pb-sub">Mon–today</div></div>
         </div>
-        <div class="form-group"><label>Notes</label><input type="text" id="rs-notes" placeholder="e.g. Annual reorder"/></div>
-        <button class="btn btn-gold" style="width:100%;justify-content:center" onclick="doRestock()">+ Restock Item</button>
-      </div>
-      <div class="panel">
-        <div class="panel-title">Summary</div>
-        <div id="rs-summary"><div class="loading"><div class="spinner"></div></div></div>
+        <div class="period-btn" data-period="monthly" onclick="setPeriod(this)">
+          <span class="pb-icon">◎</span>
+          <div><div class="pb-label">This Month</div><div class="pb-sub">1st–today</div></div>
+        </div>
+        <div class="period-btn" data-period="custom" onclick="setPeriod(this)">
+          <span class="pb-icon">◆</span>
+          <div><div class="pb-label">Custom Range</div><div class="pb-sub">Choose from–to dates</div></div>
+        </div>
       </div>
     </div>
-    <div class="panel">
-      <div class="panel-title">Restock Log</div>
-      <table>
-        <thead><tr><th>Date</th><th>Item</th><th>Supplier</th><th style="text-align:right">Before</th><th style="text-align:right">Added</th><th style="text-align:right">After</th><th style="text-align:right">Cost/Unit</th><th>Notes</th></tr></thead>
-        <tbody id="rs-log-body"></tbody>
-      </table>
+
+    <div class="date-controls" id="custom-date-section" style="display:none">
+      <div class="dc-label">Custom Date Range</div>
+      <div class="date-row">
+        <div class="date-input-wrap"><div class="dc-lbl">From</div><input class="inp" type="date" id="d-from"/></div>
+        <div class="date-input-wrap"><div class="dc-lbl">To</div><input class="inp" type="date" id="d-to"/></div>
+      </div>
+      <button class="btn btn-out btn-full btn-sm" onclick="loadReport()">Apply Range</button>
+    </div>
+
+    <!-- Sidebar KPIs (current period) -->
+    <div class="lp-kpis" id="sidebar-kpis">
+      <div class="sk"><div class="sk-lbl">Revenue</div><div class="sk-val" id="sk-rev">—</div></div>
+      <div class="sk"><div class="sk-lbl">Transactions</div><div class="sk-val" id="sk-txn">—</div></div>
+      <div class="sk"><div class="sk-lbl">Items Sold</div><div class="sk-val" id="sk-items">—</div></div>
+      <div class="sk"><div class="sk-lbl">Old Gold Received</div><div class="sk-val" id="sk-og" style="color:var(--g)">—</div></div>
+      <div class="sk"><div class="sk-lbl">Chit Redeemed</div><div class="sk-val" id="sk-chit" style="color:#4CAF50">—</div></div>
     </div>
   </div>
 
-  <!-- ═══════════ CHIT FUNDS ════════════════════════════════ -->
-  <div id="tab-chit" style="display:none">
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-bottom:24px">
-      <div class="panel">
-        <div class="panel-title">Add Chit Credit</div>
-        <p style="font-size:12px;color:var(--text3);margin-bottom:16px;line-height:1.7">
-          Credit a customer chit balance. They can redeem this against future purchases — the amount is deducted from their bill total.
-        </p>
-        <div class="form-group">
-          <label>Customer *</label>
-          <select id="chit-cust" onchange="loadChitBalance()"><option value="">— Select customer —</option></select>
+  <!-- MAIN CONTENT -->
+  <div class="main-content" id="main-content">
+    <div class="mc-empty" id="mc-empty">
+      <div class="mc-empty-icon">◆</div>
+      <div class="mc-empty-txt">Loading report…</div>
+    </div>
+    <div id="report-preview" style="display:none;flex-direction:column;flex:1">
+      <div class="report-wrap" id="report-body">
+        <!-- populated by JS -->
+      </div>
+      <div class="dl-strip">
+        <div>
+          <div class="dl-strip-txt" id="dl-label">Report preview ready</div>
+          <div style="font-size:10px;color:var(--t3);margin-top:2px" id="dl-range">—</div>
         </div>
-        <div id="chit-bal-display" style="margin-bottom:14px"></div>
-        <div class="form-group"><label>Amount to Credit (Rs.) *</label><input type="number" id="chit-amt" min="1" placeholder="e.g. 5000"/></div>
-        <div class="form-group"><label>Description</label><input type="text" id="chit-desc" placeholder="e.g. Monthly chit — March 2026"/></div>
-        <button class="btn btn-green" style="width:100%;justify-content:center" onclick="addChitCredit()">+ Credit Chit Balance</button>
+        <button class="btn btn-g" id="dl-btn">⬇ Download PDF Report</button>
       </div>
-      <div class="panel">
-        <div class="panel-title">All Customer Balances</div>
-        <div id="chit-bal-table"><div class="loading"><div class="spinner"></div></div></div>
-      </div>
-    </div>
-    <div class="panel">
-      <div class="panel-title">Chit Activity Log</div>
-      <div class="toolbar-row">
-        <select id="chit-filter-cust" style="width:200px" onchange="loadChitLog()">
-          <option value="">All Customers</option>
-        </select>
-        <select id="chit-filter-type" style="width:150px" onchange="loadChitLog()">
-          <option value="">All Types</option>
-          <option value="credit">Credit Only</option>
-          <option value="debit">Debit (Redeemed)</option>
-        </select>
-      </div>
-      <table>
-        <thead><tr><th>Date</th><th>Customer</th><th>Description</th><th>Type</th><th style="text-align:right">Amount</th></tr></thead>
-        <tbody id="chit-log-body"></tbody>
-      </table>
-    </div>
-  </div>
-
-  <!-- ═══════════ OLD GOLD ══════════════════════════════════ -->
-  <div id="tab-oldgold" style="display:none">
-    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px" id="og-kpi"></div>
-    <div class="panel">
-      <div class="panel-title">Old Gold Received</div>
-      <table>
-        <thead><tr><th>Date</th><th>Customer</th><th>Description</th><th style="text-align:right">Weight</th><th>Purity</th><th style="text-align:right">Rate/g</th><th style="text-align:right">Value</th></tr></thead>
-        <tbody id="og-log-body"></tbody>
-      </table>
-    </div>
-    <div class="panel">
-      <div class="panel-title">Old Gold in Inventory</div>
-      <table>
-        <thead><tr><th>SKU</th><th>Description</th><th style="text-align:right">Weight</th><th>Purity</th><th style="text-align:right">Cost</th><th style="text-align:right">Price</th><th>Added</th></tr></thead>
-        <tbody id="og-inv-body"></tbody>
-      </table>
-    </div>
-  </div>
-
-</div>
-
-<!-- Preview Modal -->
-<div class="preview-overlay" id="preview-overlay">
-  <div class="preview-panel">
-    <div class="preview-header">
-      <h2 class="preview-title" id="preview-title">Report Preview</h2>
-      <button class="preview-close" onclick="closePreview()">✕</button>
-    </div>
-    <div class="preview-body">
-      <iframe id="pdf-preview" src="" frameborder="0"></iframe>
-    </div>
-    <div class="preview-footer">
-      <button class="btn btn-outline btn-sm" onclick="closePreview()">Close</button>
-      <button class="btn btn-gold" id="download-btn">⬇ Download PDF</button>
     </div>
   </div>
 </div>
 
-<div id="toast-container"></div>
+<div id="tc"></div>
 
 <script>
-// ── HELPERS ──────────────────────────────────────────────────
-var get  = function(url) { return fetch(url).then(function(r) { return r.json(); }); };
-var post = function(url, data) {
-  return fetch(url, {method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(data)}).then(function(r) { return r.json(); });
-};
-var fmtINR  = function(n) { return 'Rs.' + Number(n || 0).toLocaleString('en-IN'); };
-var fmtDate = function(d) { return d ? new Date(d).toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'}) : '—'; };
-var fmtShort = function(d) { return d ? String(d).slice(0, 10) : '—'; };
+const Rs    = n => 'Rs.' + Number(n||0).toLocaleString('en-IN');
+const fmtD  = d => d ? new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+const fmtDs = d => d ? String(d).slice(0,10) : '—';
+const get   = url => fetch(url).then(r=>r.json());
 
-var allSales = [], allItems = [], allSuppliers = [], allCustomers = [];
+let currentPeriod='today', dFrom='', dTo='', reportData=null, biz={};
 
-// ── TABS ─────────────────────────────────────────────────────
-function switchTab(el) {
-  document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('active'); });
-  el.classList.add('active');
-  var name = el.dataset.tab;
-  ['overview','daily','restock','chit','oldgold'].forEach(function(n) {
-    document.getElementById('tab-' + n).style.display = (n === name) ? 'block' : 'none';
-  });
-  if (name === 'overview') renderOverview();
-  else if (name === 'daily')   renderDailyTab();
-  else if (name === 'restock') renderRestockTab();
-  else if (name === 'chit')    renderChitTab();
-  else if (name === 'oldgold') renderOldGoldTab();
+function getToday(){ return new Date().toISOString().slice(0,10); }
+function addDays(base, n){
+  const d = new Date(base); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10);
+}
+function startOfWeek(){
+  const d = new Date(); const day = d.getDay(); const diff = d.getDate()-(day===0?6:day-1);
+  d.setDate(diff); return d.toISOString().slice(0,10);
+}
+function startOfMonth(){
+  const d = new Date(); d.setDate(1); return d.toISOString().slice(0,10);
 }
 
-// ── INIT ─────────────────────────────────────────────────────
-async function init() {
-  var results = await Promise.all([
-    get('/api/sales?limit=1000'),
-    get('/api/items'),
-    get('/api/suppliers'),
-    get('/api/customers'),
-  ]);
-  allSales = results[0]; allItems = results[1]; allSuppliers = results[2]; allCustomers = results[3];
-  document.getElementById('daily-date').value = new Date().toISOString().slice(0, 10);
-  renderOverview();
+function setPeriod(el){
+  document.querySelectorAll('.period-btn').forEach(b=>b.classList.remove('on'));
+  el.classList.add('on');
+  currentPeriod = el.dataset.period;
+  const custSection = document.getElementById('custom-date-section');
+  custSection.style.display = currentPeriod==='custom' ? 'block' : 'none';
+  if(currentPeriod !== 'custom') loadReport();
 }
 
-// ── OVERVIEW ─────────────────────────────────────────────────
-function renderOverview() {
-  var totalRev  = allSales.reduce(function(a,b){return a+b.total;},0);
-  var totalTax  = allSales.reduce(function(a,b){return a+b.tax;},0);
-  var totalOG   = allSales.reduce(function(a,b){return a+(b.old_gold_value||0);},0);
-  var totalChit = allSales.reduce(function(a,b){return a+(b.chit_amount||0);},0);
-  var totalDisc = allSales.reduce(function(a,b){return a+(b.subtotal*b.discount/100);},0);
-  var avgSale   = allSales.length ? totalRev / allSales.length : 0;
-  var activeItems = allItems.filter(function(i){return !i.is_old_gold;}).length;
-
-  document.getElementById('ov-kpi').innerHTML =
-    kpiCard('Revenue', fmtINR(Math.round(totalRev)), allSales.length + ' sales', '')
-    + kpiCard('GST Collected', fmtINR(Math.round(totalTax)), '3%', '')
-    + kpiCard('Avg Sale', fmtINR(Math.round(avgSale)), 'Per transaction', '')
-    + kpiCard('Discount Given', fmtINR(Math.round(totalDisc)), 'Total waived', 'color:#5dade2')
-    + kpiCard('Old Gold', fmtINR(Math.round(totalOG)), 'Value accepted', 'color:var(--gold)')
-    + kpiCard('Chit Redeemed', fmtINR(Math.round(totalChit)), 'Against bills', 'color:#4CAF50')
-    + kpiCard('Active Items', activeItems, 'In inventory', '');
-
-  // Monthly chart
-  var months = {};
-  allSales.forEach(function(s) {
-    if (!s.sale_date) return;
-    var mo = s.sale_date.slice(0,7);
-    months[mo] = (months[mo] || 0) + s.total;
-  });
-  var sorted = Object.entries(months).sort(function(a,b){return a[0]<b[0]?-1:1;}).slice(-6);
-  var maxV = Math.max.apply(null, sorted.map(function(m){return m[1];})) || 1;
-  document.getElementById('ov-monthly').innerHTML = sorted.map(function(m) {
-    var h = Math.round(m[1] / maxV * 130);
-    return '<div class="bar-col"><div class="bar-val">' + (m[1]>0?'Rs.'+Math.round(m[1]/1000)+'k':'') + '</div><div class="bar-fill" style="height:'+h+'px"></div><div class="bar-label">'+m[0].slice(5)+'</div></div>';
-  }).join('') || '<p style="color:var(--text3);font-size:12px">No data</p>';
-
-  // Cat chart
-  var cats = {};
-  allItems.filter(function(i){return !i.is_old_gold;}).forEach(function(i){cats[i.category]=(cats[i.category]||0)+1;});
-  var maxC = Math.max.apply(null, Object.values(cats)) || 1;
-  document.getElementById('ov-cats').innerHTML = Object.entries(cats).map(function(e) {
-    return '<div style="display:flex;align-items:center;gap:10px;margin-bottom:10px"><div style="font-size:11px;color:var(--text2);width:80px">'+e[0]+'</div><div style="flex:1;height:6px;background:var(--bg4);border-radius:3px;overflow:hidden"><div style="height:100%;width:'+Math.round(e[1]/maxC*100)+'%;background:linear-gradient(90deg,var(--gold-dark),var(--gold-light));border-radius:3px"></div></div><div style="font-size:11px;color:var(--text3);width:22px;text-align:right">'+e[1]+'</div></div>';
-  }).join('');
-
-  renderHistoryTable(allSales);
-}
-
-function kpiCard(label, val, sub, colStyle) {
-  return '<div class="kpi-card"><div class="kpi-label">'+label+'</div><div class="kpi-value" style="font-size:20px;'+colStyle+'">'+val+'</div><div class="kpi-sub">'+sub+'</div></div>';
-}
-
-function renderHistoryTable(sales) {
-  document.getElementById('hist-count').textContent = sales.length + ' records';
-  document.getElementById('hist-body').innerHTML = sales.map(function(s) {
-    var hasOG   = (s.old_gold_value||0)>0;
-    var hasChit = (s.chit_amount||0)>0;
-    return '<tr>'
-      + '<td style="color:var(--gold-light);font-size:11px">'+s.invoice_no+'</td>'
-      + '<td style="font-size:11px;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(s.items_summary||'').slice(0,50)+'</td>'
-      + '<td>'+(s.customer_name||'Walk-in')+'</td>'
-      + '<td style="font-size:11px;color:var(--text3)">'+fmtShort(s.sale_date)+'</td>'
-      + '<td>'+(hasOG?'<span class="tag tag-gold">'+s.old_gold_weight+'g</span>':'—')+'</td>'
-      + '<td>'+(hasChit?'<span class="tag tag-green">'+fmtINR(s.chit_amount)+'</span>':'—')+'</td>'
-      + '<td style="color:var(--gold-light);font-family:\'Cormorant Garamond\',serif;font-size:15px">'+fmtINR(s.total)+'</td>'
-      + '<td><span class="tag tag-blue">'+s.payment_method+'</span></td>'
-      + '<td><button class="btn btn-outline btn-sm" onclick="window.open(\'/api/sales/'+s.id+'/bill\',\'_blank\')">⬇ PDF</button></td>'
-      + '</tr>';
-  }).join('') || '<tr><td colspan="9" style="text-align:center;padding:32px;color:var(--text3)">No sales yet</td></tr>';
-}
-
-function filterHistory() {
-  var q   = document.getElementById('hist-q').value.toLowerCase();
-  var pay = document.getElementById('hist-pay').value;
-  var filtered = allSales.filter(function(s) {
-    if (q && !(s.invoice_no||'').toLowerCase().includes(q) && !(s.customer_name||'').toLowerCase().includes(q)) return false;
-    if (pay && s.payment_method !== pay) return false;
-    return true;
-  });
-  renderHistoryTable(filtered);
-}
-
-// ── DAILY ────────────────────────────────────────────────────
-function renderDailyTab() {
-  previewDay();
-}
-
-async function previewDay() {
-  var date  = document.getElementById('daily-date').value;
-  if (!date) return;
-  var sales = await get('/api/sales?date=' + date + '&limit=500');
-  var totalRev  = sales.reduce(function(a,b){return a+b.total;},0);
-  var totalTax  = sales.reduce(function(a,b){return a+b.tax;},0);
-  var totalOG   = sales.reduce(function(a,b){return a+(b.old_gold_value||0);},0);
-  var totalChit = sales.reduce(function(a,b){return a+(b.chit_amount||0);},0);
-
-  document.getElementById('daily-kpi').innerHTML =
-    '<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px">'
-    + kpiCard('Revenue ('+date+')', fmtINR(Math.round(totalRev)), sales.length+' transactions', '')
-    + kpiCard('GST Collected', fmtINR(Math.round(totalTax)), '&nbsp;', '')
-    + kpiCard('Old Gold Accepted', fmtINR(Math.round(totalOG)), '&nbsp;', 'color:var(--gold)')
-    + kpiCard('Chit Redeemed', fmtINR(Math.round(totalChit)), '&nbsp;', 'color:#4CAF50')
-    + '</div>';
-
-  if (!sales.length) {
-    document.getElementById('daily-preview').innerHTML = '<div class="empty-state"><div class="empty-icon">◎</div><p>No sales on '+date+'</p></div>';
-    return;
+async function loadReport(){
+  const today = getToday();
+  if(currentPeriod==='today')     { dFrom=today; dTo=today; }
+  else if(currentPeriod==='yesterday'){ dFrom=addDays(today,-1); dTo=addDays(today,-1); }
+  else if(currentPeriod==='weekly')   { dFrom=startOfWeek(); dTo=today; }
+  else if(currentPeriod==='monthly')  { dFrom=startOfMonth(); dTo=today; }
+  else if(currentPeriod==='custom'){
+    dFrom=document.getElementById('d-from').value;
+    dTo=document.getElementById('d-to').value;
+    if(!dFrom||!dTo){ toast('Select both From and To dates','error'); return; }
+    if(dFrom>dTo){ toast('From date must be before To date','error'); return; }
   }
-  document.getElementById('daily-preview').innerHTML =
-    '<table><thead><tr><th>Invoice</th><th>Customer</th><th>Items</th><th>Disc</th><th>Chit</th><th>Old Gold</th><th>Total</th><th>Pay</th></tr></thead><tbody>'
-    + sales.map(function(s) {
-        return '<tr>'
-          + '<td style="color:var(--gold-light);font-size:11px">'+s.invoice_no+'</td>'
-          + '<td>'+(s.customer_name||'Walk-in')+'</td>'
-          + '<td style="font-size:11px;max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+(s.items_summary||'').slice(0,40)+'</td>'
-          + '<td>'+(s.discount>0?s.discount+'%':'—')+'</td>'
-          + '<td>'+((s.chit_amount||0)>0?'<span class="tag tag-green">'+fmtINR(s.chit_amount)+'</span>':'—')+'</td>'
-          + '<td>'+((s.old_gold_value||0)>0?'<span class="tag tag-gold">'+s.old_gold_weight+'g</span>':'—')+'</td>'
-          + '<td style="color:var(--gold-light)">'+fmtINR(s.total)+'</td>'
-          + '<td><span class="tag tag-blue">'+s.payment_method+'</span></td>'
-          + '</tr>';
-      }).join('')
-    + '</tbody></table>';
+
+  // Show loading
+  document.getElementById('mc-empty').innerHTML='<div class="loading"><div class="spinner"></div>Loading report…</div>';
+  document.getElementById('mc-empty').style.display='flex';
+  document.getElementById('report-preview').style.display='none';
+
+  reportData = await get('/api/reports/summary?from='+dFrom+'&to='+dTo);
+
+  // Update sidebar KPIs
+  document.getElementById('sk-rev').textContent   = Rs(Math.round(reportData.total_revenue));
+  document.getElementById('sk-txn').textContent   = reportData.sales.length;
+  document.getElementById('sk-items').textContent = reportData.items_sold;
+  document.getElementById('sk-og').textContent    = Rs(Math.round(reportData.total_og));
+  document.getElementById('sk-chit').textContent  = Rs(Math.round(reportData.total_chit));
+
+  renderReportPreview();
+
+  document.getElementById('mc-empty').style.display='none';
+  document.getElementById('report-preview').style.display='flex';
+
+  const periodLabel = {today:'Today',yesterday:'Yesterday',weekly:'This Week',monthly:'This Month',custom:'Custom Range'}[currentPeriod]||'Report';
+  const rangeStr = dFrom===dTo ? fmtD(dFrom) : fmtD(dFrom)+' — '+fmtD(dTo);
+  document.getElementById('dl-label').textContent = periodLabel+' report preview';
+  document.getElementById('dl-range').textContent = rangeStr;
+  document.getElementById('dl-btn').onclick = ()=>downloadReport();
 }
 
-function downloadDailyReport() {
-  var date = document.getElementById('daily-date').value;
-  if (!date) { showToast('Select a date first', 'error'); return; }
-  window.open('/api/reports/daily?date=' + date, '_blank');
-  showToast('Generating PDF report…', 'info');
+function renderReportPreview(){
+  const d = reportData;
+  var titleMap = {today:"Daily Report",yesterday:"Yesterday's Report",weekly:"Weekly Report",monthly:"Monthly Report",custom:"Statement"};
+  var rptTitle = titleMap[currentPeriod] || "Report";
+  const rangeStr = dFrom===dTo ? fmtD(dFrom) : fmtD(dFrom)+' – '+fmtD(dTo);
+
+  // Build daily breakdown for chart (if range is ≤31 days)
+  const dayMap = {};
+  d.sales.forEach(s=>{ const day=(s.sale_date||'').slice(0,10); dayMap[day]=(dayMap[day]||0)+s.total; });
+  const days = Object.entries(dayMap).sort((a,b)=>a[0]<b[0]?-1:1).slice(-14);
+  const maxV = Math.max(...days.map(x=>x[1]),1);
+  const chartHTML = days.length>1 ? days.map(([d,v])=>`
+    <div class="bc-col">
+      <div class="bc-val">${v>0?'Rs.'+Math.round(v/1000)+'k':''}</div>
+      <div class="bc-bar" style="height:${Math.round(v/maxV*90)}px"></div>
+      <div class="bc-lbl">${d.slice(5)}</div>
+    </div>`).join('') : '<div style="color:var(--t3);font-size:11px;margin:auto">Single day — no chart needed</div>';
+
+  // Payment breakdown
+  const payMap = {};
+  d.sales.forEach(s=>{const p=s.payment_method||'Cash';payMap[p]=(payMap[p]||0)+s.total;});
+  const totalRev = d.total_revenue||1;
+  const payHTML = Object.entries(payMap).map(([k,v])=>`
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:9px">
+      <div style="font-size:11px;color:var(--t2);width:50px">${k}</div>
+      <div style="flex:1;height:6px;background:var(--b4);border-radius:3px;overflow:hidden">
+        <div style="height:100%;width:${Math.round(v/totalRev*100)}%;background:linear-gradient(90deg,var(--gd),var(--gl));border-radius:3px"></div>
+      </div>
+      <div style="font-size:10px;color:var(--t3);width:70px;text-align:right">${Rs(Math.round(v))}</div>
+    </div>`).join('');
+
+  // KPI numbers
+  const discTotal = d.sales.reduce((a,b)=>a+(b.subtotal||0)*(b.discount||0)/100,0);
+
+  let html = `
+    <div class="rw-header">
+      <div>
+        <div class="rw-title">${rptTitle}</div>
+        <div class="rw-subtitle">${rangeStr} &nbsp;·&nbsp; Generated ${new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'})}</div>
+      </div>
+    </div>
+
+    <!-- KPI Cards -->
+    <div class="kpi-row">
+      <div class="kc"><div class="kc-lbl">Total Revenue</div><div class="kc-val">${Rs(Math.round(d.total_revenue))}</div><div class="kc-sub">${d.sales.length} transactions</div></div>
+      <div class="kc"><div class="kc-lbl">GST Collected</div><div class="kc-val" style="font-size:17px">${Rs(Math.round(d.total_tax))}</div><div class="kc-sub">${biz.gst_rate||3}%</div></div>
+      <div class="kc"><div class="kc-lbl">Items Sold</div><div class="kc-val">${d.items_sold}</div><div class="kc-sub">pieces</div></div>
+      <div class="kc"><div class="kc-lbl">Avg Sale</div><div class="kc-val" style="font-size:17px">${d.sales.length?Rs(Math.round(d.total_revenue/d.sales.length)):'—'}</div><div class="kc-sub">per transaction</div></div>
+      <div class="kc"><div class="kc-lbl">Discount Given</div><div class="kc-val" style="font-size:17px;color:#5dade2">${Rs(Math.round(discTotal))}</div><div class="kc-sub">total waived</div></div>
+      <div class="kc"><div class="kc-lbl">Old Gold In</div><div class="kc-val" style="font-size:17px;color:var(--g)">${Rs(Math.round(d.total_og))}</div><div class="kc-sub">${d.old_gold.length} entries</div></div>
+      <div class="kc"><div class="kc-lbl">Chit Redeemed</div><div class="kc-val" style="font-size:17px;color:#4CAF50">${Rs(Math.round(d.total_chit))}</div><div class="kc-sub">from balances</div></div>
+    </div>
+
+    ${days.length>1 ? `<!-- Charts row -->
+    <div class="chart-row">
+      <div class="panel">
+        <div class="panel-title">Revenue by Day</div>
+        <div class="bar-chart">${chartHTML}</div>
+      </div>
+      <div class="panel">
+        <div class="panel-title">Payment Methods</div>
+        ${payHTML||'<div style="color:var(--t3);font-size:11px">No data</div>'}
+      </div>
+    </div>` : ''}
+
+    <!-- Sales transactions -->
+    <div class="tbl-panel">
+      <div class="tbl-head">
+        <span class="tbl-title">Sales Transactions</span>
+        <span class="tbl-count">${d.sales.length} records</span>
+      </div>
+      ${d.sales.length ? `<table>
+        <thead><tr>
+          <th>Invoice</th><th>Customer</th><th>Items</th>
+          <th class="r">Disc</th><th class="r">Old Gold</th><th class="r">Chit</th>
+          <th class="r">Total</th><th>Pay</th>
+        </tr></thead>
+        <tbody>${d.sales.map(s=>`<tr>
+          <td style="color:var(--gl);font-size:10px;font-weight:500">${s.invoice_no||'—'}</td>
+          <td>${s.customer_name||'Walk-in'}</td>
+          <td style="font-size:10px;max-width:160px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${(s.items_list||'').slice(0,50)}</td>
+          <td class="r">${s.discount>0?s.discount+'%':'—'}</td>
+          <td class="r">${(s.old_gold_value||0)>0?'<span class="tag tg">'+s.old_gold_weight+'g</span>':'—'}</td>
+          <td class="r">${(s.chit_amount||0)>0?'<span class="tag tgrn">'+Rs(s.chit_amount)+'</span>':'—'}</td>
+          <td class="r" style="color:var(--gl);font-weight:600">${Rs(s.total)}</td>
+          <td><span class="tag tb">${s.payment_method}</span></td>
+        </tr>`).join('')}
+        <tr style="background:rgba(201,168,76,.05)">
+          <td colspan="6" style="text-align:right;font-weight:600;color:var(--t3);font-size:10px">TOTAL</td>
+          <td class="r" style="color:var(--gl);font-weight:700;font-size:13px">${Rs(Math.round(d.total_revenue))}</td>
+          <td></td>
+        </tr></tbody>
+      </table>` : '<div class="empty-row">No sales in this period</div>'}
+    </div>
+
+    ${d.old_gold.length ? `<!-- Old Gold -->
+    <div class="tbl-panel">
+      <div class="tbl-head"><span class="tbl-title">Old Gold Received</span><span class="tbl-count">${d.old_gold.length} entries</span></div>
+      <table>
+        <thead><tr><th>Customer</th><th>Description</th><th class="r">Weight</th><th>Purity</th><th class="r">Rate/g</th><th class="r">Value</th></tr></thead>
+        <tbody>${d.old_gold.map(og=>`<tr>
+          <td>${og.customer_name}</td><td>${og.description}</td>
+          <td class="r"><span class="tag tg">${og.weight}g</span></td>
+          <td>${og.purity||'—'}</td>
+          <td class="r">${Rs(og.rate_per_gram)}/g</td>
+          <td class="r" style="color:var(--gl);font-weight:600">${Rs(og.value)}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>` : ''}
+
+    ${d.restock&&d.restock.length ? `<!-- Restock -->
+    <div class="tbl-panel">
+      <div class="tbl-head"><span class="tbl-title">Restock Activity</span><span class="tbl-count">${d.restock.length} entries</span></div>
+      <table>
+        <thead><tr><th>Item</th><th>Supplier</th><th class="r">Before</th><th class="r">+Added</th><th class="r">After</th><th class="r">Cost/Unit</th></tr></thead>
+        <tbody>${d.restock.map(r=>`<tr>
+          <td>${r.item_name}</td><td>${r.supplier_name||'—'}</td>
+          <td class="r">${r.qty_before}</td>
+          <td class="r" style="color:#4CAF50;font-weight:600">+${r.qty_added}</td>
+          <td class="r" style="color:var(--gl)">${r.qty_after}</td>
+          <td class="r">${Rs(r.cost_per_unit||0)}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>` : ''}
+
+    ${d.low_stock.length ? `<!-- Low Stock -->
+    <div class="tbl-panel">
+      <div class="tbl-head" style="border-bottom-color:rgba(192,57,43,.3)">
+        <span class="tbl-title" style="color:#e74c3c">⚠ Low Stock Alerts</span>
+        <span class="tbl-count">${d.low_stock.length} items</span>
+      </div>
+      <table>
+        <thead><tr><th>SKU</th><th>Item Name</th><th>Category</th><th class="r">Remaining</th></tr></thead>
+        <tbody>${d.low_stock.map(it=>`<tr>
+          <td style="font-size:10px;color:var(--t3)">${it.sku}</td>
+          <td>${it.name}</td>
+          <td>${it.category}</td>
+          <td class="r">${it.qty===0?'<span class="tag tr">Out of Stock</span>':'<span class="tag tg">'+it.qty+' pcs</span>'}</td>
+        </tr>`).join('')}</tbody>
+      </table>
+    </div>` : ''}
+  `;
+
+  document.getElementById('report-body').innerHTML = html;
 }
 
-// ── RESTOCK ──────────────────────────────────────────────────
-async function renderRestockTab() {
-  // Populate item select
-  var itemSel = document.getElementById('rs-item');
-  itemSel.innerHTML = '<option value="">— Choose item —</option>'
-    + allItems.filter(function(i){return !i.is_old_gold;}).map(function(i) {
-        return '<option value="'+i.id+'">'+i.name+' ('+i.sku+') — Qty: '+i.qty+'</option>';
-      }).join('');
-  // Populate supplier select
-  var suppSel = document.getElementById('rs-supplier');
-  suppSel.innerHTML = '<option value="">— Same as item —</option>'
-    + allSuppliers.map(function(s){ return '<option value="'+s.id+'">'+s.name+'</option>'; }).join('');
-  // Summary
-  var logData = await get('/api/restock-log');
-  var totalAdded = logData.reduce(function(a,b){return a+b.qty_added;},0);
-  document.getElementById('rs-summary').innerHTML =
-    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px">'
-    + '<div style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:14px"><div class="kpi-label">Total Restocks</div><div class="kpi-value">'+logData.length+'</div></div>'
-    + '<div style="background:var(--bg3);border:1px solid var(--border2);border-radius:var(--radius);padding:14px"><div class="kpi-label">Units Added</div><div class="kpi-value">'+totalAdded+'</div></div>'
-    + '</div>'
-    + '<div style="font-size:11px;color:var(--text3)">Last restock: '+(logData[0]?fmtDate(logData[0].restocked_at):'—')+'</div>';
-  renderRestockLog(logData);
+function downloadReport(){
+  if(!dFrom||!dTo){ toast('Load a report first','error'); return; }
+  const type = {today:'daily',yesterday:'daily',weekly:'weekly',monthly:'monthly',custom:'custom'}[currentPeriod]||'custom';
+  window.open('/api/reports/pdf?from='+dFrom+'&to='+dTo+'&type='+type,'_blank');
+  toast('Generating PDF report…','info');
 }
 
-function onRestockItemChange() {
-  var id   = document.getElementById('rs-item').value;
-  var item = allItems.find(function(i){return i.id===id;});
-  if (!item) { document.getElementById('rs-item-info').innerHTML = ''; return; }
-  document.getElementById('rs-item-info').innerHTML =
-    '<div style="background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);padding:12px;font-size:12px">'
-    + '<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:var(--text3)">Current Qty</span><span style="color:'+(item.qty<=3?'#e74c3c':'var(--gold-light)')+'">'+item.qty+' pcs</span></div>'
-    + '<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="color:var(--text3)">Category</span><span>'+item.category+'</span></div>'
-    + '<div style="display:flex;justify-content:space-between"><span style="color:var(--text3)">Material</span><span>'+item.material+'</span></div>'
-    + '</div>';
-  document.getElementById('rs-cost').value = item.cost || '';
+function toast(msg,type){
+  var icons={success:'✓',error:'✕',info:'◈'};
+  var t=document.createElement('div'); t.className='toast '+(type||'info');
+  t.innerHTML='<span>'+(icons[type]||'◈')+'</span>'+msg;
+  document.getElementById('tc').appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(24px)';t.style.transition='all .3s';setTimeout(()=>t.remove(),300);},3000);
 }
 
-async function doRestock() {
-  var itemId = document.getElementById('rs-item').value;
-  var qty    = parseInt(document.getElementById('rs-qty').value) || 0;
-  if (!itemId) { showToast('Select an item', 'error'); return; }
-  if (qty < 1) { showToast('Enter quantity > 0', 'error'); return; }
-  var result = await post('/api/items/' + itemId + '/restock', {
-    qty_added:     qty,
-    cost_per_unit: parseFloat(document.getElementById('rs-cost').value) || 0,
-    supplier_id:   document.getElementById('rs-supplier').value || null,
-    notes:         document.getElementById('rs-notes').value,
-  });
-  if (result.status === 'restocked') {
-    showToast('Restocked! ' + result.qty_before + ' → ' + result.qty_after, 'success');
-    document.getElementById('rs-qty').value = '';
-    document.getElementById('rs-notes').value = '';
-    allItems = await get('/api/items');
-    await renderRestockTab();
-  } else {
-    showToast(result.error || 'Restock failed', 'error');
-  }
-}
-
-function renderRestockLog(logs) {
-  document.getElementById('rs-log-body').innerHTML = logs.map(function(r) {
-    return '<tr>'
-      + '<td style="font-size:11px;color:var(--text3)">'+fmtDate(r.restocked_at)+'</td>'
-      + '<td style="color:var(--text)">'+r.item_name+'</td>'
-      + '<td style="color:var(--text3)">'+(r.supplier_name||'—')+'</td>'
-      + '<td style="text-align:right">'+r.qty_before+'</td>'
-      + '<td style="text-align:right;color:#4CAF50;font-weight:500">+'+r.qty_added+'</td>'
-      + '<td style="text-align:right;color:var(--gold-light)">'+r.qty_after+'</td>'
-      + '<td style="text-align:right">'+fmtINR(r.cost_per_unit||0)+'</td>'
-      + '<td style="font-size:11px;color:var(--text3)">'+(r.notes||'—')+'</td>'
-      + '</tr>';
-  }).join('') || '<tr><td colspan="8" style="text-align:center;padding:32px;color:var(--text3)">No restock activity yet</td></tr>';
-}
-
-// ── CHIT ─────────────────────────────────────────────────────
-async function renderChitTab() {
-  // Populate selects
-  var opts = allCustomers.map(function(c) {
-    return '<option value="'+c.id+'">'+c.name+' (Rs.'+Number(c.chit_balance||0).toLocaleString('en-IN')+')</option>';
-  }).join('');
-  document.getElementById('chit-cust').innerHTML = '<option value="">— Select customer —</option>' + opts;
-  document.getElementById('chit-filter-cust').innerHTML = '<option value="">All Customers</option>'
-    + allCustomers.map(function(c){ return '<option value="'+c.id+'">'+c.name+'</option>'; }).join('');
-
-  // Balance overview table
-  document.getElementById('chit-bal-table').innerHTML =
-    '<table><thead><tr><th>Customer</th><th style="text-align:right">Balance</th><th>Notes</th></tr></thead><tbody>'
-    + allCustomers.map(function(c) {
-        var bal = c.chit_balance || 0;
-        return '<tr>'
-          + '<td style="display:flex;align-items:center;gap:8px"><div style="width:26px;height:26px;border-radius:50%;background:linear-gradient(135deg,var(--gold-dark),var(--gold));display:flex;align-items:center;justify-content:center;font-family:\'Cormorant Garamond\',serif;font-size:13px;color:var(--bg)">'+c.name.charAt(0)+'</div>'+c.name+'</td>'
-          + '<td style="text-align:right;color:'+(bal>0?'#4CAF50':'var(--text3)')+'">'+fmtINR(bal)+'</td>'
-          + '<td style="font-size:11px;color:var(--text3)">'+(c.notes||'—')+'</td>'
-          + '</tr>';
-      }).join('')
-    + '</tbody></table>';
-
-  await loadChitLog();
-}
-
-async function loadChitBalance() {
-  var cid = document.getElementById('chit-cust').value;
-  if (!cid) { document.getElementById('chit-bal-display').innerHTML = ''; return; }
-  var data = await get('/api/customers/' + cid + '/chit');
-  var bal  = data.balance || 0;
-  document.getElementById('chit-bal-display').innerHTML =
-    '<div class="chit-bal"><span>🎟</span><span>Current Balance: <strong>Rs.'+Number(bal).toLocaleString('en-IN')+'</strong></span></div>';
-}
-
-async function addChitCredit() {
-  var cid    = document.getElementById('chit-cust').value;
-  var amount = parseFloat(document.getElementById('chit-amt').value) || 0;
-  if (!cid)      { showToast('Select a customer', 'error'); return; }
-  if (amount < 1){ showToast('Enter amount > 0', 'error'); return; }
-  var result = await post('/api/customers/' + cid + '/chit', {
-    amount:      amount,
-    description: document.getElementById('chit-desc').value || 'Chit deposit',
-  });
-  if (result.status === 'credited') {
-    showToast('Chit credited! Balance: Rs.' + Number(result.balance).toLocaleString('en-IN'), 'success');
-    document.getElementById('chit-amt').value  = '';
-    document.getElementById('chit-desc').value = '';
-    allCustomers = await get('/api/customers');
-    await renderChitTab();
-  } else {
-    showToast(result.error || 'Failed', 'error');
-  }
-}
-
-async function loadChitLog() {
-  var custFilter = document.getElementById('chit-filter-cust').value;
-  var typeFilter = document.getElementById('chit-filter-type').value;
-  var allLogs    = [];
-  if (custFilter) {
-    var data = await get('/api/customers/' + custFilter + '/chit');
-    allLogs  = data.logs || [];
-  } else {
-    for (var i = 0; i < allCustomers.length; i++) {
-      var d = await get('/api/customers/' + allCustomers[i].id + '/chit');
-      (d.logs || []).forEach(function(l) { allLogs.push(l); });
-    }
-    allLogs.sort(function(a,b){ return b.created_at > a.created_at ? 1 : -1; });
-  }
-  if (typeFilter) allLogs = allLogs.filter(function(l){ return l.chit_type === typeFilter; });
-
-  document.getElementById('chit-log-body').innerHTML = allLogs.map(function(l) {
-    var isCredit = l.chit_type === 'credit';
-    return '<tr>'
-      + '<td style="font-size:11px;color:var(--text3)">'+fmtDate(l.created_at)+'</td>'
-      + '<td style="color:var(--text)">'+(l.customer_name||'—')+'</td>'
-      + '<td style="font-size:11px">'+(l.description||'—')+'</td>'
-      + '<td>'+(isCredit?'<span class="tag tag-green">Credit</span>':'<span class="tag tag-red">Debit</span>')+'</td>'
-      + '<td style="text-align:right;font-family:\'Cormorant Garamond\',serif;font-size:15px;color:'+(isCredit?'#4CAF50':'#e74c3c')+'">'+(isCredit?'+':'-')+fmtINR(l.amount)+'</td>'
-      + '</tr>';
-  }).join('') || '<tr><td colspan="5" style="text-align:center;padding:32px;color:var(--text3)">No chit activity</td></tr>';
-}
-
-// ── OLD GOLD ─────────────────────────────────────────────────
-async function renderOldGoldTab() {
-  var logs  = await get('/api/old-gold');
-  var ogInv = allItems.filter(function(i){ return i.is_old_gold; });
-  var totalWt = logs.reduce(function(a,b){return a+(b.weight||0);},0);
-  var totalVl = logs.reduce(function(a,b){return a+(b.value||0);},0);
-
-  document.getElementById('og-kpi').innerHTML =
-    kpiCard('Total Received', logs.length, 'entries', '')
-    + kpiCard('Total Weight', totalWt.toFixed(2)+'g', 'Across all entries', 'color:var(--gold)')
-    + kpiCard('Total Value', fmtINR(Math.round(totalVl)), 'Deducted from bills', '');
-
-  document.getElementById('og-log-body').innerHTML = logs.map(function(og) {
-    return '<tr>'
-      + '<td style="font-size:11px;color:var(--text3)">'+fmtDate(og.received_at)+'</td>'
-      + '<td style="color:var(--text)">'+og.customer_name+'</td>'
-      + '<td>'+og.description+'</td>'
-      + '<td style="text-align:right;color:var(--gold)">'+og.weight+'g</td>'
-      + '<td>'+(og.purity||'—')+'</td>'
-      + '<td style="text-align:right">'+fmtINR(og.rate_per_gram)+'/g</td>'
-      + '<td style="text-align:right;color:var(--gold-light);font-family:\'Cormorant Garamond\',serif;font-size:15px">'+fmtINR(og.value)+'</td>'
-      + '</tr>';
-  }).join('') || '<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text3)">No old gold received yet</td></tr>';
-
-  document.getElementById('og-inv-body').innerHTML = ogInv.map(function(it) {
-    return '<tr>'
-      + '<td style="font-size:10px;color:var(--text3)">'+it.sku+'</td>'
-      + '<td style="color:var(--text)">'+it.name+'</td>'
-      + '<td style="text-align:right;color:var(--gold)">'+it.weight+'g</td>'
-      + '<td>'+(it.purity||'—')+'</td>'
-      + '<td style="text-align:right">'+fmtINR(it.cost)+'</td>'
-      + '<td style="text-align:right;color:var(--gold-light)">'+fmtINR(it.price)+'</td>'
-      + '<td style="font-size:11px;color:var(--text3)">'+fmtShort(it.created_at)+'</td>'
-      + '</tr>';
-  }).join('') || '<tr><td colspan="7" style="text-align:center;padding:32px;color:var(--text3)">No old gold in inventory</td></tr>';
-}
-
-// ── TOAST ────────────────────────────────────────────────────
-function showToast(msg, type) {
-  var icons = {success: '✓', error: '✕', info: '◈'};
-  var t = document.createElement('div');
-  t.className = 'toast ' + (type || 'info');
-  t.innerHTML = '<span>' + (icons[type] || '◈') + '</span>' + msg;
-  document.getElementById('toast-container').appendChild(t);
-  setTimeout(function() {
-    t.style.opacity = '0'; t.style.transform = 'translateX(30px)'; t.style.transition = 'all .3s';
-    setTimeout(function() { t.remove(); }, 300);
-  }, 3000);
-}
-
-// ── PREVIEW MODAL FOR REPORTS ───────────────────────────────
-let currentReportPdfUrl = '';
-
-function openReportPreview(url) {
-  document.getElementById('preview-overlay').classList.add('open');
-  currentReportPdfUrl = url;
-  document.getElementById('pdf-preview').src = url;
-  document.getElementById('download-btn').onclick = () => downloadReportPDF(url);
-  document.getElementById('preview-title').textContent = 'Daily Report Preview';
-}
-
-function closePreview() {
-  document.getElementById('preview-overlay').classList.remove('open');
-  document.getElementById('pdf-preview').src = '';
-}
-
-function downloadReportPDF(url) {
-  window.open(url, '_blank');
-  showToast('Downloading PDF report…', 'info');
-}
-
-document.getElementById('preview-overlay').addEventListener('click', e => {
-  if (e.target === document.getElementById('preview-overlay')) closePreview();
-});
-
-function downloadDailyReport() {
-  var date = document.getElementById('daily-date').value;
-  if (!date) { showToast('Select a date first', 'error'); return; }
-  var url = '/api/reports/daily?date=' + date;
-  openReportPreview(url);
+async function init(){
+  biz = await get('/api/settings');
+  try{
+    const gp = await get('/api/gold-price');
+    document.getElementById('gp-label').textContent = Rs(Math.round(gp.price_per_gram))+'/g';
+    document.getElementById('gp-live').innerHTML = gp.is_live
+      ? '<span class="live-dot"></span>'
+      : '<span style="color:var(--g);font-size:9px">Manual</span>';
+  }catch(e){}
+  // Set default dates
+  const today = getToday();
+  document.getElementById('d-from').value = today;
+  document.getElementById('d-to').value   = today;
+  await loadReport();
 }
 
 init();

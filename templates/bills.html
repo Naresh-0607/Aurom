@@ -4,448 +4,374 @@
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>Aurum — Bills &amp; Invoices</title>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600&family=Jost:wght@200;300;400;500&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;600&display=swap" rel="stylesheet"/>
 <style>
-:root{
-  --gold:#C9A84C;--gold-light:#E8C97A;--gold-dark:#8B6914;
-  --bg:#0D0C0A;--bg2:#131210;--bg3:#1A1814;--bg4:#211F1A;
-  --surface:#1E1C17;--surface2:#252319;
-  --border:rgba(201,168,76,.18);--border2:rgba(201,168,76,.08);
-  --text:#F0EAD8;--text2:#B8AD95;--text3:#7A7260;
-  --red:#C0392B;--green:#27AE60;--radius:6px;
-}
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
-body{background:var(--bg);color:var(--text);font-family:'Jost',sans-serif;font-weight:300;min-height:100vh}
-.topbar{height:64px;background:var(--bg2);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 32px;gap:20px;position:sticky;top:0;z-index:50}
-.logo{font-family:'Cormorant Garamond',serif;font-size:22px;letter-spacing:6px;color:var(--gold-light);text-decoration:none}
-.nav-links{display:flex;gap:4px;margin-left:8px}
-.nav-links a{padding:7px 14px;border-radius:var(--radius);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);text-decoration:none;transition:all .2s}
-.nav-links a:hover{color:var(--gold-light);background:rgba(201,168,76,.06)}
-.nav-links a.active{color:var(--gold-light);background:rgba(201,168,76,.1);border:1px solid var(--border)}
-.page-title{font-family:'Cormorant Garamond',serif;font-size:18px;letter-spacing:3px;color:var(--text2);margin-left:auto}
-.container{padding:32px;max-width:1400px;margin:0 auto}
-/* Stats */
-.stats-row{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:28px}
-.stat-card{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:18px 20px;position:relative;overflow:hidden}
-.stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold-dark),var(--gold-light))}
-.stat-label{font-size:8px;letter-spacing:2.5px;text-transform:uppercase;color:var(--text3);margin-bottom:8px}
-.stat-value{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:300;color:var(--gold-light);line-height:1}
-.stat-sub{font-size:10px;color:var(--text3);margin-top:4px}
-/* Toolbar */
-.toolbar{display:flex;align-items:center;gap:12px;margin-bottom:28px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:16px 20px;flex-wrap:wrap}
-.toolbar-label{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text3)}
-input,select{background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:var(--radius);padding:8px 12px;font-family:'Jost',sans-serif;font-size:12px;font-weight:300;outline:none;transition:border-color .2s}
-input:focus,select:focus{border-color:var(--gold)}
-input::placeholder{color:var(--text3)}
-select option{background:var(--bg3)}
-.btn{display:inline-flex;align-items:center;gap:7px;padding:8px 18px;border-radius:var(--radius);font-family:'Jost',sans-serif;font-size:11px;font-weight:400;letter-spacing:1.5px;text-transform:uppercase;cursor:pointer;border:none;transition:all .2s}
-.btn-gold{background:var(--gold);color:var(--bg)}.btn-gold:hover{background:var(--gold-light)}
-.btn-outline{background:transparent;color:var(--gold);border:1px solid var(--border)}.btn-outline:hover{border-color:var(--gold);background:rgba(201,168,76,.08)}
-.btn-sm{padding:5px 12px;font-size:10px}
-/* Grid */
-.invoices-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
-.invoice-card{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);overflow:hidden;transition:all .25s;cursor:pointer}
-.invoice-card:hover{border-color:var(--gold);transform:translateY(-2px);box-shadow:0 12px 40px rgba(0,0,0,.5)}
-.inv-header{background:var(--bg3);padding:16px 18px;display:flex;justify-content:space-between;align-items:flex-start;border-bottom:1px solid var(--border2)}
-.inv-no{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--gold-light);letter-spacing:1px}
-.inv-date{font-size:10px;color:var(--text3);margin-top:2px}
-.inv-status{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:3px 8px;border-radius:20px;border:1px solid rgba(39,174,96,.3);background:rgba(39,174,96,.1);color:#4CAF50}
-.inv-body{padding:16px 18px}
-.inv-customer{font-size:14px;color:var(--text2);margin-bottom:8px;display:flex;align-items:center;gap:8px}
-.inv-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--gold-dark),var(--gold));display:inline-flex;align-items:center;justify-content:center;font-family:'Cormorant Garamond',serif;font-size:14px;color:var(--bg);flex-shrink:0}
-.inv-items{font-size:11px;color:var(--text3);margin-bottom:12px;line-height:1.6;max-height:44px;overflow:hidden}
-.inv-footer{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border2)}
-.inv-total{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--gold-light)}
-.inv-badges{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.badge{font-size:8px;letter-spacing:1px;text-transform:uppercase;padding:2px 7px;border-radius:3px}
-.badge-og{background:rgba(201,168,76,.12);color:var(--gold);border:1px solid rgba(201,168,76,.25)}
-.badge-chit{background:rgba(39,174,96,.12);color:#4CAF50;border:1px solid rgba(39,174,96,.25)}
-.badge-disc{background:rgba(52,152,219,.12);color:#5dade2;border:1px solid rgba(52,152,219,.25)}
-/* Detail panel */
-.detail-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
-.detail-overlay.open{display:flex;animation:fadeIn .2s ease}
-.detail-panel{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);width:640px;max-width:95vw;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.8);animation:slideUp .25s ease}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
-@keyframes slideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
-.dp-header{background:var(--bg);padding:20px 24px;border-bottom:1px solid var(--border2);display:flex;justify-content:space-between;align-items:center}
-.dp-inv{font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--gold-light);letter-spacing:2px}
-.dp-close{background:none;border:none;color:var(--text3);font-size:22px;cursor:pointer;line-height:1;padding:4px;border-radius:4px;transition:color .2s}
-.dp-close:hover{color:var(--text)}
-.dp-body{padding:24px}
-.dp-biz{text-align:center;margin-bottom:20px;padding-bottom:16px;border-bottom:1px solid var(--border2)}
-.dp-biz h2{font-family:'Cormorant Garamond',serif;font-size:24px;color:var(--gold-light);letter-spacing:4px}
-.dp-biz p{font-size:10px;color:var(--text3);letter-spacing:1px;margin-top:4px}
-.dp-meta{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:20px}
-.dp-meta-box{background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);padding:12px 14px}
-.dp-meta-label{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);margin-bottom:4px}
-.dp-items-table{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px}
-.dp-items-table thead th{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--text3);padding:8px 10px;text-align:left;border-bottom:1px solid var(--border);background:var(--bg4)}
-.dp-items-table tbody tr{border-bottom:1px solid var(--border2)}
-.dp-items-table tbody td{padding:10px}
-.totals-box{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:16px}
-.total-row{display:flex;justify-content:space-between;padding:5px 0;font-size:12px;color:var(--text2)}
-.total-row.grand{border-top:1px solid var(--gold);margin-top:8px;padding-top:12px;font-size:16px;color:var(--gold-light);font-family:'Cormorant Garamond',serif}
-.dp-footer{padding:16px 24px 24px;display:flex;gap:10px;justify-content:flex-end;border-top:1px solid var(--border2)}
-/* Util */
-.empty-state{text-align:center;padding:80px 20px;color:var(--text3)}
-.empty-icon{font-size:52px;margin-bottom:16px;opacity:.3}
-.loading{display:flex;align-items:center;justify-content:center;padding:60px;color:var(--text3);font-size:12px;letter-spacing:2px}
-.spinner{width:18px;height:18px;border:2px solid var(--border);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite;margin-right:10px}
+:root{
+  --g:#C9A84C;--gl:#E8C97A;--gd:#8B6914;
+  --bg:#0D0C0A;--b2:#131210;--b3:#1A1814;--b4:#211F1A;
+  --s1:#1E1C17;--s2:#252319;
+  --bd:rgba(201,168,76,.18);--b2d:rgba(201,168,76,.07);
+  --t1:#F0EAD8;--t2:#B8AD95;--t3:#7A7260;
+  --red:#C0392B;--grn:#27AE60;--r:6px;
+}
+body{background:var(--bg);color:var(--t1);font-family:'Inter',sans-serif;font-weight:300;min-height:100vh;display:flex;flex-direction:column}
+
+/* ── TOPBAR ─────────────────────────────────────────────── */
+.topbar{height:58px;background:var(--b2);border-bottom:1px solid var(--bd);display:flex;align-items:center;padding:0 28px;gap:6px;position:sticky;top:0;z-index:100;flex-shrink:0}
+.logo{font-family:'Playfair Display',serif;font-size:20px;letter-spacing:5px;color:var(--gl);text-decoration:none;margin-right:8px}
+.nav-a{padding:6px 14px;border-radius:var(--r);font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--t3);text-decoration:none;transition:all .2s}
+.nav-a:hover{color:var(--gl);background:rgba(201,168,76,.06)}
+.nav-a.on{color:var(--gl);background:rgba(201,168,76,.1);border:1px solid var(--bd)}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px;font-size:11px;color:var(--t3)}
+.live-dot{width:6px;height:6px;background:#4CAF50;border-radius:50%;display:inline-block;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+/* ── LAYOUT ─────────────────────────────────────────────── */
+.shell{display:grid;grid-template-columns:320px 1fr;min-height:calc(100vh - 58px);gap:0}
+
+/* ── LEFT PANEL ─────────────────────────────────────────── */
+.left-panel{background:var(--b2);border-right:1px solid var(--bd);display:flex;flex-direction:column;overflow:hidden}
+.lp-head{padding:18px 18px 14px;border-bottom:1px solid var(--b2d)}
+.lp-title{font-family:'Playfair Display',serif;font-size:15px;color:var(--gl);letter-spacing:1px;margin-bottom:10px}
+.filter-row{display:flex;flex-direction:column;gap:8px}
+.inp{background:var(--b3);border:1px solid var(--bd);color:var(--t1);border-radius:var(--r);padding:7px 11px;font-family:'Inter',sans-serif;font-size:11px;font-weight:300;outline:none;transition:border-color .2s;width:100%}
+.inp:focus{border-color:var(--g)}
+.inp::placeholder{color:var(--t3)}
+select.inp option{background:var(--b3)}
+.stat-pills{display:flex;gap:6px;margin-top:6px;flex-wrap:wrap}
+.pill{font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:3px 10px;border-radius:20px;cursor:pointer;border:1px solid var(--bd);color:var(--t3);transition:all .2s}
+.pill:hover,.pill.on{background:var(--g);color:var(--bg);border-color:var(--g)}
+.list-counts{font-size:10px;color:var(--t3);padding:8px 18px 6px;border-bottom:1px solid var(--b2d)}
+.inv-list{flex:1;overflow-y:auto;padding:6px 0}
+.inv-list::-webkit-scrollbar{width:4px}
+.inv-list::-webkit-scrollbar-thumb{background:var(--bd);border-radius:4px}
+.inv-row{padding:12px 18px;border-bottom:1px solid var(--b2d);cursor:pointer;transition:background .15s;display:flex;flex-direction:column;gap:4px}
+.inv-row:hover{background:rgba(201,168,76,.04)}
+.inv-row.sel{background:rgba(201,168,76,.08);border-left:3px solid var(--g)}
+.ir-top{display:flex;justify-content:space-between;align-items:center}
+.ir-no{font-size:13px;color:var(--gl);font-weight:500;letter-spacing:.5px}
+.ir-total{font-family:'Playfair Display',serif;font-size:15px;color:var(--t1)}
+.ir-mid{display:flex;justify-content:space-between}
+.ir-cust{font-size:11px;color:var(--t2)}
+.ir-date{font-size:10px;color:var(--t3)}
+.ir-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:2px}
+.itag{font-size:8px;letter-spacing:.5px;text-transform:uppercase;padding:1px 6px;border-radius:3px}
+.itag-og{background:rgba(201,168,76,.12);color:var(--g);border:1px solid rgba(201,168,76,.25)}
+.itag-chit{background:rgba(39,174,96,.1);color:#4CAF50;border:1px solid rgba(39,174,96,.2)}
+.itag-disc{background:rgba(52,152,219,.1);color:#5dade2;border:1px solid rgba(52,152,219,.2)}
+.itag-pay{font-size:8px;color:var(--t3);padding:1px 6px;border:1px solid var(--b2d);border-radius:3px}
+
+/* ── RIGHT PANEL ─────────────────────────────────────────── */
+.right-panel{background:var(--bg);overflow-y:auto;display:flex;flex-direction:column}
+.rp-empty{flex:1;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:14px;color:var(--t3)}
+.rp-empty-icon{font-size:52px;opacity:.2}
+.rp-empty-txt{font-size:12px;letter-spacing:2px;text-transform:uppercase}
+
+/* ── INVOICE PREVIEW ─────────────────────────────────────── */
+.inv-preview-wrap{padding:28px 32px;flex:1}
+.inv-preview-toolbar{display:flex;align-items:center;gap:10px;margin-bottom:20px;flex-wrap:wrap}
+.inv-preview-toolbar .inv-num{font-family:'Playfair Display',serif;font-size:18px;color:var(--gl);flex:1}
+.btn{display:inline-flex;align-items:center;gap:6px;padding:8px 18px;border-radius:var(--r);font-family:'Inter',sans-serif;font-size:11px;font-weight:500;letter-spacing:1px;text-transform:uppercase;cursor:pointer;border:none;transition:all .2s;text-decoration:none}
+.btn-g{background:var(--g);color:var(--bg)}.btn-g:hover{background:var(--gl)}
+.btn-out{background:transparent;color:var(--g);border:1px solid var(--bd)}.btn-out:hover{border-color:var(--g);background:rgba(201,168,76,.08)}
+.btn-sm{padding:5px 13px;font-size:10px}
+.btn-red{background:var(--red);color:#fff}.btn-red:hover{background:#a93226}
+
+/* INVOICE CARD */
+.inv-card{background:#fff;border-radius:4px;box-shadow:0 4px 24px rgba(0,0,0,.4);overflow:hidden;max-width:760px;margin:0 auto}
+.ic-header{background:#1A1A2E;padding:28px 32px;display:flex;justify-content:space-between;align-items:flex-start}
+.ic-biz{color:#fff}
+.ic-biz-name{font-size:20px;font-weight:600;letter-spacing:2px;margin-bottom:4px}
+.ic-biz-addr{font-size:11px;color:#aaa;line-height:1.6}
+.ic-inv-info{text-align:right}
+.ic-inv-type{font-size:18px;font-weight:700;color:#DAA520;letter-spacing:3px}
+.ic-inv-no{font-size:13px;color:#fff;font-weight:500;margin-top:6px}
+.ic-inv-date{font-size:11px;color:#ccc;margin-top:2px}
+.ic-stripe{height:4px;background:linear-gradient(90deg,#B8860B,#DAA520,#B8860B)}
+.ic-body{padding:24px 32px;background:#fff}
+.ic-meta{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-bottom:20px}
+.ic-meta-box{padding:14px 16px;background:#F8F8F8;border:1px solid #eee}
+.ic-meta-box:first-child{border-right:none}
+.ic-meta-label{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:#999;margin-bottom:5px}
+.ic-meta-val{font-size:13px;color:#1A1A2E;font-weight:600}
+.ic-meta-sub{font-size:11px;color:#666;margin-top:2px}
+.ic-items{width:100%;border-collapse:collapse;font-size:12px;margin-bottom:16px}
+.ic-items thead th{background:#1A1A2E;color:#fff;padding:10px 12px;text-align:left;font-size:9px;letter-spacing:2px;text-transform:uppercase;font-weight:600}
+.ic-items thead th.r{text-align:right}
+.ic-items tbody tr{border-bottom:1px solid #eee}
+.ic-items tbody tr:nth-child(even){background:#F8F8F8}
+.ic-items tbody td{padding:11px 12px;color:#333;font-size:12px}
+.ic-items tbody td.r{text-align:right;font-weight:500;color:#1A1A2E}
+.ic-items tbody td.amt{text-align:right;font-weight:600;color:#1A1A2E;font-size:13px}
+.ic-totals{margin-left:auto;width:280px;margin-bottom:16px}
+.ic-tot-row{display:flex;justify-content:space-between;padding:5px 0;font-size:12px;color:#555;border-bottom:1px solid #f0f0f0}
+.ic-tot-row.grand{border-top:2px solid #B8860B;border-bottom:none;margin-top:6px;padding-top:10px;font-size:16px;color:#1A1A2E;font-weight:700}
+.ic-tot-row .deduct{color:#C0392B}
+.ic-tot-row .credit{color:#27AE60}
+.ic-footer-bar{background:#F0F0F0;padding:12px 32px;display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#888;border-top:1px solid #ddd}
+.ic-badge{display:inline-block;background:#1A1A2E;color:#DAA520;font-size:9px;letter-spacing:1.5px;text-transform:uppercase;padding:2px 8px;border-radius:2px;font-weight:600}
+
+/* Download strip */
+.dl-strip{background:var(--s1);border-top:1px solid var(--bd);padding:16px 32px;display:flex;align-items:center;gap:12px}
+.dl-strip-txt{font-size:12px;color:var(--t3);flex:1}
+
+/* Stats bar */
+.stats-bar{display:grid;grid-template-columns:repeat(5,1fr);gap:1px;background:var(--bd);border-bottom:1px solid var(--bd);flex-shrink:0}
+.stat-cell{background:var(--b2);padding:12px 18px}
+.sc-label{font-size:8px;letter-spacing:2px;text-transform:uppercase;color:var(--t3);margin-bottom:4px}
+.sc-val{font-family:'Playfair Display',serif;font-size:18px;color:var(--gl)}
+.sc-sub{font-size:9px;color:var(--t3);margin-top:2px}
+
+/* Toast */
+#tc{position:fixed;bottom:20px;right:20px;z-index:999;display:flex;flex-direction:column;gap:8px}
+.toast{background:var(--s2);border:1px solid var(--bd);color:var(--t1);padding:10px 16px;border-radius:var(--r);font-size:11px;letter-spacing:.5px;box-shadow:0 8px 32px rgba(0,0,0,.7);display:flex;align-items:center;gap:8px;animation:slr .3s ease}
+.toast.success{border-left:3px solid var(--grn)}.toast.error{border-left:3px solid var(--red)}.toast.info{border-left:3px solid var(--g)}
+@keyframes slr{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:translateX(0)}}
+.loading{display:flex;align-items:center;justify-content:center;padding:40px;color:var(--t3);font-size:11px;letter-spacing:2px}
+.spinner{width:16px;height:16px;border:2px solid var(--bd);border-top-color:var(--g);border-radius:50%;animation:spin .7s linear infinite;margin-right:8px}
 @keyframes spin{to{transform:rotate(360deg)}}
-/* Preview Modal */
-.preview-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.75);z-index:300;align-items:center;justify-content:center;backdrop-filter:blur(4px)}
-.preview-overlay.open{display:flex;animation:fadeIn .25s ease}
-.preview-panel{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius);width:90vw;max-width:1200px;height:90vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.8)}
-.preview-header{padding:16px 24px;border-bottom:1px solid var(--border2);display:flex;justify-content:space-between;align-items:center;flex-shrink:0}
-.preview-title{font-family:'Cormorant Garamond',serif;font-size:18px;color:var(--gold-light);letter-spacing:2px}
-.preview-close{background:none;border:none;color:var(--text3);font-size:22px;cursor:pointer;line-height:1;padding:4px;border-radius:4px;transition:color .2s}
-.preview-close:hover{color:var(--text)}
-.preview-body{flex:1;overflow:hidden;padding:0}
-#pdf-preview{width:100%;height:100%;border:none;background:white}
-.preview-footer{padding:16px 24px;border-top:1px solid var(--border2);display:flex;gap:12px;justify-content:flex-end;flex-shrink:0}
-#toast-container{position:fixed;bottom:24px;right:24px;z-index:999;display:flex;flex-direction:column;gap:10px}
-.toast{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:12px 18px;border-radius:var(--radius);font-size:12px;letter-spacing:.5px;box-shadow:0 8px 40px rgba(0,0,0,.7);display:flex;align-items:center;gap:10px;animation:slideRight .3s ease}
-.toast.success{border-left:3px solid var(--green)}.toast.error{border-left:3px solid var(--red)}.toast.info{border-left:3px solid var(--gold)}
-@keyframes slideRight{from{opacity:0;transform:translateX(30px)}to{opacity:1;transform:translateX(0)}}
 </style>
 </head>
 <body>
 
 <div class="topbar">
   <a href="/" class="logo">Aurum</a>
-  <div class="nav-links">
-    <a href="/">◈ Dashboard</a>
-    <a href="/bills" class="active">◎ Bills</a>
-    <a href="/reports">◆ Reports</a>
-  </div>
-  <span class="page-title">Bills &amp; Invoices</span>
-</div>
-
-<div class="container">
-
-  <div class="stats-row" id="stats-row">
-    <div class="loading" style="grid-column:1/-1"><div class="spinner"></div>Loading…</div>
-  </div>
-
-  <div class="toolbar">
-    <span class="toolbar-label">Filter</span>
-    <input type="date" id="filter-date" style="width:160px" oninput="loadBills()"/>
-    <input type="text" id="filter-search" placeholder="Invoice / customer…" style="width:220px" oninput="loadBills()"/>
-    <select id="filter-payment" onchange="loadBills()" style="width:140px">
-      <option value="">All Payments</option>
-      <option>Cash</option><option>UPI</option><option>Card</option>
-      <option>NEFT</option><option>Cheque</option>
-    </select>
-    <button class="btn btn-outline btn-sm" onclick="clearFilters()">✕ Clear</button>
-    <span style="margin-left:auto;font-size:12px;color:var(--text3)" id="result-count"></span>
-  </div>
-
-  <div id="invoices-container">
-    <div class="loading"><div class="spinner"></div>Loading invoices…</div>
-  </div>
-
-</div>
-
-<!-- Detail Panel -->
-<div class="detail-overlay" id="detail-overlay">
-  <div class="detail-panel">
-    <div class="dp-header">
-      <div class="dp-inv" id="dp-inv-no">—</div>
-      <button class="dp-close" onclick="closeDetail()">✕</button>
-    </div>
-    <div class="dp-body" id="dp-body">
-      <div class="loading"><div class="spinner"></div></div>
-    </div>
-    <div class="dp-footer">
-      <button class="btn btn-outline btn-sm" onclick="closeDetail()">Close</button>
-      <button class="btn btn-gold" id="dp-dl-btn" style="display:none">⬇ Download PDF</button>
-    </div>
+  <a href="/" class="nav-a">◈ Dashboard</a>
+  <a href="/bills" class="nav-a on">◎ Bills</a>
+  <a href="/reports" class="nav-a">◆ Reports</a>
+  <div class="tb-right">
+    <span id="gp-label">—</span>
+    <span id="gp-live"></span>
   </div>
 </div>
 
-<!-- Preview Modal -->
-<div class="preview-overlay" id="preview-overlay">
-  <div class="preview-panel">
-    <div class="preview-header">
-      <h2 class="preview-title" id="preview-title">Invoice Preview</h2>
-      <button class="preview-close" onclick="closePreview()">✕</button>
+<!-- Stats bar -->
+<div class="stats-bar" id="stats-bar">
+  <div class="stat-cell"><div class="sc-label">Total Invoices</div><div class="sc-val" id="sc-count">—</div><div class="sc-sub">All time</div></div>
+  <div class="stat-cell"><div class="sc-label">Total Revenue</div><div class="sc-val" id="sc-rev">—</div><div class="sc-sub">All time</div></div>
+  <div class="stat-cell"><div class="sc-label">Today</div><div class="sc-val" id="sc-today">—</div><div class="sc-sub" id="sc-today-date">—</div></div>
+  <div class="stat-cell"><div class="sc-label">Old Gold Deducted</div><div class="sc-val" id="sc-og" style="color:var(--g)">—</div><div class="sc-sub">Across all sales</div></div>
+  <div class="stat-cell"><div class="sc-label">Chit Redeemed</div><div class="sc-val" id="sc-chit" style="color:#4CAF50">—</div><div class="sc-sub">Across all sales</div></div>
+</div>
+
+<div class="shell">
+  <!-- LEFT LIST PANEL -->
+  <div class="left-panel">
+    <div class="lp-head">
+      <div class="lp-title">Invoices</div>
+      <div class="filter-row">
+        <input class="inp" type="text" id="f-q" placeholder="Search invoice / customer…" oninput="filterBills()"/>
+        <input class="inp" type="date" id="f-date" oninput="filterBills()"/>
+        <select class="inp" id="f-pay" onchange="filterBills()">
+          <option value="">All Payment Methods</option>
+          <option>Cash</option><option>UPI</option><option>Card</option><option>NEFT</option><option>Cheque</option>
+        </select>
+      </div>
+      <div class="stat-pills" style="margin-top:10px">
+        <span class="pill on" data-f="">All</span>
+        <span class="pill" data-f="og">Old Gold</span>
+        <span class="pill" data-f="chit">Chit</span>
+        <span class="pill" data-f="disc">Discounted</span>
+      </div>
     </div>
-    <div class="preview-body">
-      <iframe id="pdf-preview" src="" frameborder="0"></iframe>
+    <div class="list-counts" id="list-counts">Loading…</div>
+    <div class="inv-list" id="inv-list">
+      <div class="loading"><div class="spinner"></div>Loading invoices…</div>
     </div>
-    <div class="preview-footer">
-      <button class="btn btn-outline btn-sm" onclick="closePreview()">Close</button>
-      <button class="btn btn-gold" id="download-btn">⬇ Download PDF</button>
+  </div>
+
+  <!-- RIGHT PREVIEW PANEL -->
+  <div class="right-panel" id="right-panel">
+    <div class="rp-empty" id="rp-empty">
+      <div class="rp-empty-icon">◎</div>
+      <div class="rp-empty-txt">Select an invoice to preview</div>
+    </div>
+    <div id="rp-content" style="display:none;flex-direction:column;flex:1">
+      <div class="inv-preview-wrap">
+        <div class="inv-preview-toolbar">
+          <span class="inv-num" id="pv-title">—</span>
+          <button class="btn btn-out btn-sm" onclick="closePreview()">✕ Close</button>
+        </div>
+        <div id="invoice-card-html"></div>
+      </div>
+      <div class="dl-strip">
+        <div class="dl-strip-txt">Invoice preview — click Download to get the PDF copy</div>
+        <button class="btn btn-g" id="dl-btn">⬇ Download PDF</button>
+      </div>
     </div>
   </div>
 </div>
 
-<div id="toast-container"></div>
+<div id="tc"></div>
 
 <script>
-// ── API ───────────────────────────────────────────────────────
-const get = url => fetch(url).then(r => r.json());
-const fmtINR  = n => 'Rs.' + Number(n || 0).toLocaleString('en-IN');
-const fmtDate = d => d ? new Date(d).toLocaleDateString('en-IN', {day:'2-digit', month:'short', year:'numeric'}) : '—';
+const Rs    = n => 'Rs.' + Number(n||0).toLocaleString('en-IN');
+const fmtD  = d => d ? new Date(d).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : '—';
+const fmtDs = d => d ? String(d).slice(0,10) : '—';
+const get   = url => fetch(url).then(r=>r.json());
 
-let allBills = [];
-let bizSettings = {};
+let allBills=[], filteredBills=[], biz={}, activePill='', selId=null;
 
-// ── INIT ─────────────────────────────────────────────────────
-async function init() {
-  bizSettings = await get('/api/settings');
-  await loadStats();
-  await loadBills();
+async function init(){
+  [allBills, biz] = await Promise.all([get('/api/sales?limit=1000'), get('/api/settings')]);
+  // Gold price in topbar
+  try{
+    const gp = await get('/api/gold-price');
+    document.getElementById('gp-label').textContent = Rs(Math.round(gp.price_per_gram))+'/g 24K';
+    document.getElementById('gp-live').innerHTML = gp.is_live
+      ? '<span class="live-dot"></span> Live'
+      : '<span style="color:var(--g);font-size:9px">Manual</span>';
+  }catch(e){}
+  // Stats
+  const today = new Date().toISOString().slice(0,10);
+  const tRev   = allBills.reduce((a,b)=>a+b.total,0);
+  const todayR = allBills.filter(s=>(s.sale_date||'').startsWith(today)).reduce((a,b)=>a+b.total,0);
+  const tOG    = allBills.reduce((a,b)=>a+(b.old_gold_value||0),0);
+  const tChit  = allBills.reduce((a,b)=>a+(b.chit_amount||0),0);
+  document.getElementById('sc-count').textContent = allBills.length;
+  document.getElementById('sc-rev').textContent   = Rs(Math.round(tRev));
+  document.getElementById('sc-today').textContent = Rs(Math.round(todayR));
+  document.getElementById('sc-today-date').textContent = today;
+  document.getElementById('sc-og').textContent    = Rs(Math.round(tOG));
+  document.getElementById('sc-chit').textContent  = Rs(Math.round(tChit));
+  // Pills
+  document.querySelectorAll('.pill').forEach(p=>{
+    p.addEventListener('click',()=>{ document.querySelectorAll('.pill').forEach(x=>x.classList.remove('on')); p.classList.add('on'); activePill=p.dataset.f; filterBills(); });
+  });
+  filterBills();
 }
 
-// ── STATS ────────────────────────────────────────────────────
-async function loadStats() {
-  const sales = await get('/api/sales?limit=1000');
-  const totalRev  = sales.reduce((a, b) => a + b.total, 0);
-  const totalTax  = sales.reduce((a, b) => a + b.tax, 0);
-  const totalOG   = sales.reduce((a, b) => a + (b.old_gold_value || 0), 0);
-  const totalChit = sales.reduce((a, b) => a + (b.chit_amount || 0), 0);
-  const today     = new Date().toISOString().slice(0, 10);
-  const todayRev  = sales.filter(s => (s.sale_date || '').startsWith(today)).reduce((a, b) => a + b.total, 0);
-  document.getElementById('stats-row').innerHTML = `
-    <div class="stat-card"><div class="stat-label">Total Invoices</div><div class="stat-value">${sales.length}</div><div class="stat-sub">All time</div></div>
-    <div class="stat-card"><div class="stat-label">Total Revenue</div><div class="stat-value">${fmtINR(Math.round(totalRev))}</div><div class="stat-sub">All time</div></div>
-    <div class="stat-card"><div class="stat-label">Today</div><div class="stat-value" style="font-size:22px">${fmtINR(Math.round(todayRev))}</div><div class="stat-sub">${today}</div></div>
-    <div class="stat-card"><div class="stat-label">Old Gold Deducted</div><div class="stat-value" style="font-size:22px;color:var(--gold)">${fmtINR(Math.round(totalOG))}</div><div class="stat-sub">Total value</div></div>
-    <div class="stat-card"><div class="stat-label">Chit Redeemed</div><div class="stat-value" style="font-size:22px;color:#4CAF50">${fmtINR(Math.round(totalChit))}</div><div class="stat-sub">Total value</div></div>
-  `;
-}
-
-// ── LOAD BILLS ───────────────────────────────────────────────
-async function loadBills() {
-  const dateF   = document.getElementById('filter-date').value;
-  const searchF = document.getElementById('filter-search').value.toLowerCase();
-  const payF    = document.getElementById('filter-payment').value;
-  let url = '/api/sales?limit=500';
-  if (dateF) url += '&date=' + dateF;
-  const sales = await get(url);
-  allBills = sales.filter(s => {
-    if (searchF && !(s.invoice_no || '').toLowerCase().includes(searchF) && !(s.customer_name || '').toLowerCase().includes(searchF)) return false;
-    if (payF && s.payment_method !== payF) return false;
+function filterBills(){
+  const q    = document.getElementById('f-q').value.toLowerCase();
+  const date = document.getElementById('f-date').value;
+  const pay  = document.getElementById('f-pay').value;
+  filteredBills = allBills.filter(s=>{
+    if(q && !(s.invoice_no||'').toLowerCase().includes(q) && !(s.customer_name||'').toLowerCase().includes(q)) return false;
+    if(date && !(s.sale_date||'').startsWith(date)) return false;
+    if(pay && s.payment_method!==pay) return false;
+    if(activePill==='og' && !(s.old_gold_value>0)) return false;
+    if(activePill==='chit' && !((s.chit_amount||0)>0)) return false;
+    if(activePill==='disc' && !(s.discount>0)) return false;
     return true;
   });
-  document.getElementById('result-count').textContent = allBills.length + ' invoice' + (allBills.length !== 1 ? 's' : '');
-  renderBills();
+  document.getElementById('list-counts').textContent = filteredBills.length+' invoice'+(filteredBills.length!==1?'s':'');
+  renderList();
 }
 
-function renderBills() {
-  const c = document.getElementById('invoices-container');
-  if (!allBills.length) {
-    c.innerHTML = '<div class="empty-state"><div class="empty-icon">◎</div><p>No invoices found</p></div>';
+function renderList(){
+  const el = document.getElementById('inv-list');
+  if(!filteredBills.length){
+    el.innerHTML='<div style="text-align:center;padding:40px;color:var(--t3);font-size:11px">No invoices found</div>';
     return;
   }
-  c.innerHTML = '<div class="invoices-grid">' + allBills.map(s => invoiceCard(s)).join('') + '</div>';
+  el.innerHTML = filteredBills.map(s=>{
+    const isOG   = (s.old_gold_value||0)>0;
+    const isChit = (s.chit_amount||0)>0;
+    const isDisc = s.discount>0;
+    return '<div class="inv-row'+(s.id===selId?' sel':'')+'" onclick="openPreview(\''+s.id+'\')">'
+      +'<div class="ir-top"><span class="ir-no">'+s.invoice_no+'</span><span class="ir-total">'+Rs(s.total)+'</span></div>'
+      +'<div class="ir-mid"><span class="ir-cust">'+(s.customer_name||'Walk-in')+'</span><span class="ir-date">'+fmtD(s.sale_date)+'</span></div>'
+      +'<div class="ir-tags">'
+      +(isOG?'<span class="itag itag-og">Old Gold</span>':'')
+      +(isChit?'<span class="itag itag-chit">Chit</span>':'')
+      +(isDisc?'<span class="itag itag-disc">'+s.discount+'% off</span>':'')
+      +'<span class="itag itag-pay">'+s.payment_method+'</span>'
+      +'</div></div>';
+  }).join('');
 }
 
-function invoiceCard(s) {
-  const hasOG   = (s.old_gold_value || 0) > 0;
-  const hasChit = (s.chit_amount || 0) > 0;
-  const hasDisc = s.discount > 0;
-  const initial = (s.customer_name || 'W').charAt(0);
-  return '<div class="invoice-card" onclick="openPreview(\'' + s.id + '\')">'
-    + '<div class="inv-header">'
-    + '<div><div class="inv-no">' + (s.invoice_no || '—') + '</div>'
-    + '<div class="inv-date">' + fmtDate(s.sale_date) + '</div></div>'
-    + '<span class="inv-status">' + s.status + '</span>'
-    + '</div>'
-    + '<div class="inv-body">'
-    + '<div class="inv-customer"><div class="inv-avatar">' + initial + '</div>' + (s.customer_name || 'Walk-in') + '</div>'
-    + '<div class="inv-items">' + (s.items_summary || '—') + '</div>'
-    + '<div class="inv-footer">'
-    + '<div class="inv-total">' + fmtINR(s.total) + '</div>'
-    + '<div class="inv-badges">'
-    + (hasOG   ? '<span class="badge badge-og">Old Gold</span>' : '')
-    + (hasChit ? '<span class="badge badge-chit">Chit</span>' : '')
-    + (hasDisc ? '<span class="badge badge-disc">' + s.discount + '% off</span>' : '')
-    + '<span style="font-size:9px;color:var(--text3);letter-spacing:.5px">' + s.payment_method + '</span>'
-    + '</div></div></div></div>';
+async function openPreview(id){
+  selId = id;
+  renderList(); // update selection highlight
+  document.getElementById('rp-empty').style.display='none';
+  const rpc = document.getElementById('rp-content');
+  rpc.style.display='flex';
+  document.getElementById('invoice-card-html').innerHTML='<div class="loading"><div class="spinner"></div>Loading…</div>';
+  document.getElementById('pv-title').textContent = '…';
+  document.getElementById('dl-btn').onclick = ()=>downloadBill(id);
+
+  const sale = await get('/api/sales/'+id);
+  document.getElementById('pv-title').textContent = sale.invoice_no||'Invoice';
+  document.getElementById('invoice-card-html').innerHTML = buildInvoiceHTML(sale);
 }
 
-// ── DETAIL PANEL ─────────────────────────────────────────────
-async function openDetail(id) {
-  document.getElementById('detail-overlay').classList.add('open');
-  document.getElementById('dp-body').innerHTML = '<div class="loading"><div class="spinner"></div>Loading…</div>';
-  document.getElementById('dp-dl-btn').onclick = () => downloadBill(id);
-  const sale = await get('/api/sales/' + id);
-  document.getElementById('dp-inv-no').textContent = sale.invoice_no || '—';
-  const biz      = bizSettings;
-  const saleDate = (sale.sale_date || '').slice(0, 10);
-  const discAmt  = (sale.subtotal || 0) * (sale.discount || 0) / 100;
-
-  let itemRows = (sale.items || []).map((it, i) =>
-    '<tr>'
-    + '<td style="color:var(--text3)">' + (i + 1) + '</td>'
-    + '<td style="color:var(--text);font-family:\'Cormorant Garamond\',serif">' + it.item_name + '</td>'
-    + '<td>' + (it.material || '—') + '</td>'
-    + '<td style="text-align:right;color:var(--text3)">' + (it.weight || 0) + 'g</td>'
-    + '<td style="text-align:right">' + it.qty + '</td>'
-    + '<td style="text-align:right;color:var(--gold-light);font-family:\'Cormorant Garamond\',serif;font-size:15px">' + fmtINR(it.total_price) + '</td>'
-    + '</tr>'
-  ).join('');
-
-  let totalsHtml = '<div class="total-row"><span>Subtotal</span><span>' + fmtINR(sale.subtotal) + '</span></div>';
-  if ((sale.discount || 0) > 0) totalsHtml += '<div class="total-row"><span>Discount (' + sale.discount + '%)</span><span style="color:var(--red)">- ' + fmtINR(Math.round(discAmt)) + '</span></div>';
-  if ((sale.old_gold_value || 0) > 0) totalsHtml += '<div class="total-row"><span>Old Gold (' + sale.old_gold_weight + 'g @ ' + fmtINR(sale.old_gold_rate) + '/g)</span><span style="color:var(--red)">- ' + fmtINR(sale.old_gold_value) + '</span></div>';
-  if ((sale.chit_amount || 0) > 0) totalsHtml += '<div class="total-row"><span>Chit Fund Redemption</span><span style="color:#4CAF50">- ' + fmtINR(sale.chit_amount) + '</span></div>';
-  totalsHtml += '<div class="total-row"><span>GST (' + (biz.gst_rate || 3) + '%)</span><span>' + fmtINR(sale.tax) + '</span></div>';
-  totalsHtml += '<div class="total-row grand"><span>Total Amount</span><span>' + fmtINR(sale.total) + '</span></div>';
-
-  document.getElementById('dp-body').innerHTML =
-    '<div class="dp-biz">'
-    + '<h2>' + (biz.business_name || 'Aurum Jewellers') + '</h2>'
-    + '<p>' + (biz.address || '') + '</p>'
-    + '<p style="margin-top:2px">' + (biz.phone || '') + ' &nbsp;·&nbsp; GST: ' + (biz.gst_number || '') + '</p>'
-    + '</div>'
-    + '<div class="dp-meta">'
-    + '<div class="dp-meta-box"><div class="dp-meta-label">Bill To</div><div style="font-size:15px;color:var(--text);font-family:\'Cormorant Garamond\',serif">' + (sale.customer_name || 'Walk-in') + '</div></div>'
-    + '<div class="dp-meta-box"><div class="dp-meta-label">Invoice Details</div><div style="font-size:12px;color:var(--text2)">' + (sale.invoice_no || '') + ' · ' + saleDate + '</div><div style="font-size:11px;color:var(--text3);margin-top:4px">' + (sale.payment_method || '') + '</div></div>'
-    + '</div>'
-    + '<table class="dp-items-table"><thead><tr><th>#</th><th>Item</th><th>Material</th><th style="text-align:right">Wt</th><th style="text-align:right">Qty</th><th style="text-align:right">Amount</th></tr></thead><tbody>' + itemRows + '</tbody></table>'
-    + '<div class="totals-box">' + totalsHtml + '</div>'
-    + (sale.notes ? '<div style="margin-top:16px;padding:10px 14px;background:var(--surface);border-radius:var(--radius);font-size:12px;color:var(--text3)">' + sale.notes + '</div>' : '');
+function buildInvoiceHTML(sale){
+  const saleDate = fmtDs(sale.sale_date);
+  const discAmt  = (sale.subtotal||0)*(sale.discount||0)/100;
+  const itemRows = (sale.items||[]).map((it,i)=>`
+    <tr>
+      <td>${i+1}</td>
+      <td><strong>${it.item_name}</strong><br/><span style="color:#888;font-size:10px">${it.category||''}</span></td>
+      <td>${it.material||'—'}</td>
+      <td class="r">${it.weight||0}g</td>
+      <td class="r">${it.qty}</td>
+      <td class="amt">${Rs(it.total_price)}</td>
+    </tr>`).join('');
+  let totRows = `<div class="ic-tot-row"><span>Subtotal</span><span>${Rs(sale.subtotal)}</span></div>`;
+  if((sale.discount||0)>0) totRows+=`<div class="ic-tot-row"><span>Discount (${sale.discount}%)</span><span class="deduct">- ${Rs(Math.round(discAmt))}</span></div>`;
+  if((sale.old_gold_value||0)>0) totRows+=`<div class="ic-tot-row"><span>Old Gold (${sale.old_gold_weight}g @ ${Rs(sale.old_gold_rate)}/g)</span><span class="deduct">- ${Rs(sale.old_gold_value)}</span></div>`;
+  if((sale.chit_amount||0)>0) totRows+=`<div class="ic-tot-row"><span>Chit Fund</span><span class="credit">- ${Rs(sale.chit_amount)}</span></div>`;
+  totRows+=`<div class="ic-tot-row"><span>GST (${biz.gst_rate||3}%)</span><span>${Rs(sale.tax)}</span></div>`;
+  totRows+=`<div class="ic-tot-row grand"><span>TOTAL</span><span>${Rs(sale.total)}</span></div>`;
+  return `<div class="inv-card">
+    <div class="ic-header">
+      <div class="ic-biz">
+        <div class="ic-biz-name">${biz.business_name||'Aurum Jewellers'}</div>
+        <div class="ic-biz-addr">${biz.address||''}<br/>${biz.phone||''} &nbsp;|&nbsp; GST: ${biz.gst_number||''}</div>
+      </div>
+      <div class="ic-inv-info">
+        <div class="ic-inv-type">TAX INVOICE</div>
+        <div class="ic-inv-no">${sale.invoice_no||'—'}</div>
+        <div class="ic-inv-date">${saleDate}</div>
+      </div>
+    </div>
+    <div class="ic-stripe"></div>
+    <div class="ic-body">
+      <div class="ic-meta">
+        <div class="ic-meta-box">
+          <div class="ic-meta-label">Bill To</div>
+          <div class="ic-meta-val">${sale.customer_name||'Walk-in'}</div>
+        </div>
+        <div class="ic-meta-box">
+          <div class="ic-meta-label">Payment Method</div>
+          <div class="ic-meta-val">${sale.payment_method}</div>
+          <div class="ic-meta-sub">Status: <span style="color:#27AE60;font-weight:600">${sale.status}</span></div>
+        </div>
+      </div>
+      <table class="ic-items">
+        <thead><tr><th>#</th><th>Item Description</th><th>Material</th><th class="r">Weight</th><th class="r">Qty</th><th class="r">Amount</th></tr></thead>
+        <tbody>${itemRows}</tbody>
+      </table>
+      <div class="ic-totals">${totRows}</div>
+      ${sale.notes?`<div style="background:#F8F8F8;border:1px solid #eee;border-radius:3px;padding:10px 14px;font-size:11px;color:#666;margin-bottom:16px">Note: ${sale.notes}</div>`:''}
+    </div>
+    <div class="ic-footer-bar">
+      <span>${biz.business_name||'Aurum Jewellers'} &nbsp;|&nbsp; ${biz.email||''}</span>
+      <span class="ic-badge">Computer Generated</span>
+    </div>
+  </div>`;
 }
 
-function closeDetail() { document.getElementById('detail-overlay').classList.remove('open'); }
-function downloadBill(id) { window.open('/api/sales/' + id + '/bill', '_blank'); showToast('Downloading PDF…', 'info'); }
-function previewBill(id) {
-  document.getElementById('dp-body').innerHTML = '<div class="loading"><div class="spinner"></div>Generating preview…</div>';
-  document.getElementById('dp-dl-btn').style.display = 'inline-flex';
-  showToast('Preview ready. Click download to get PDF.', 'info');
-}
-async async async async async async async function openDetail(id) {
-  document.getElementById('detail-overlay').classList.add('open');
-  document.getElementById('dp-body').innerHTML = '<div class="loading"><div class="spinner"></div>Loading…</div>';
-  document.getElementById('dp-dl-btn').onclick = () => downloadBill(id);
-  document.getElementById('dp-dl-btn').dataset.saleId = id;
-  const sale = await get('/api/sales/' + id);
-  document.getElementById('dp-inv-no').textContent = sale.invoice_no || '—';
-  const biz      = bizSettings;
-  const saleDate = (sale.sale_date || '').slice(0, 10);
-  const discAmt  = (sale.subtotal || 0) * (sale.discount || 0) / 100;
-
-  let itemRows = (sale.items || []).map((it, i) =>
-    '<tr>'
-    + '<td style="color:var(--text3)">' + (i + 1) + '</td>'
-    + '<td style="color:var(--text);font-family:\'Cormorant Garamond\',serif">' + it.item_name + '</td>'
-    + '<td>' + (it.material || '—') + '</td>'
-    + '<td style="text-align:right;color:var(--text3)">' + (it.weight || 0) + 'g</td>'
-    + '<td style="text-align:right">' + it.qty + '</td>'
-    + '<td style="text-align:right;color:var(--gold-light);font-family:\'Cormorant Garamond\',serif;font-size:15px">' + fmtINR(it.total_price) + '</td>'
-    + '</tr>'
-  ).join('');
-
-  let totalsHtml = '<div class="total-row"><span>Subtotal</span><span>' + fmtINR(sale.subtotal) + '</span></div>';
-  if ((sale.discount || 0) > 0) totalsHtml += '<div class="total-row"><span>Discount (' + sale.discount + '%)</span><span style="color:var(--red)">- ' + fmtINR(Math.round(discAmt)) + '</span></div>';
-  if ((sale.old_gold_value || 0) > 0) totalsHtml += '<div class="total-row"><span>Old Gold (' + sale.old_gold_weight + 'g @ ' + fmtINR(sale.old_gold_rate) + '/g)</span><span style="color:var(--red)">- ' + fmtINR(sale.old_gold_value) + '</span></div>';
-  if ((sale.chit_amount || 0) > 0) totalsHtml += '<div class="total-row"><span>Chit Fund Redemption</span><span style="color:#4CAF50">- ' + fmtINR(sale.chit_amount) + '</span></div>';
-  totalsHtml += '<div class="total-row"><span>GST (' + (biz.gst_rate || 3) + '%)</span><span>' + fmtINR(sale.tax) + '</span></div>';
-  totalsHtml += '<div class="total-row grand"><span>Total Amount</span><span>' + fmtINR(sale.total) + '</span></div>';
-
-  document.getElementById('dp-body').innerHTML =
-    '<div class="dp-biz">'
-    + '<h2>' + (biz.business_name || 'Aurum Jewellers') + '</h2>'
-    + '<p>' + (biz.address || '') + '</p>'
-    + '<p style="margin-top:2px">' + (biz.phone || '') + ' &nbsp;·&nbsp; GST: ' + (biz.gst_number || '') + '</p>'
-    + '</div>'
-    + '<div class="dp-meta">'
-    + '<div class="dp-meta-box"><div class="dp-meta-label">Bill To</div><div style="font-size:15px;color:var(--text);font-family:\'Cormorant Garamond\',serif">' + (sale.customer_name || 'Walk-in') + '</div></div>'
-    + '<div class="dp-meta-box"><div class="dp-meta-label">Invoice Details</div><div style="font-size:12px;color:var(--text2)">' + (sale.invoice_no || '') + ' · ' + saleDate + '</div><div style="font-size:11px;color:var(--text3);margin-top:4px">' + (sale.payment_method || '') + '</div></div>'
-    + '</div>'
-    + '<table class="dp-items-table"><thead><tr><th>#</th><th>Item</th><th>Material</th><th style="text-align:right">Wt</th><th style="text-align:right">Qty</th><th style="text-align:right">Amount</th></tr></thead><tbody>' + itemRows + '</tbody></table>'
-    + '<div class="totals-box">' + totalsHtml + '</div>'
-    + (sale.notes ? '<div style="margin-top:16px;padding:10px 14px;background:var(--surface);border-radius:var(--radius);font-size:12px;color:var(--text3)">' + sale.notes + '</div>' : '');
-}
-function clearFilters() {
-  document.getElementById('filter-date').value = '';
-  document.getElementById('filter-search').value = '';
-  document.getElementById('filter-payment').value = '';
-  loadBills();
-}
-function openDetail(id) {
-  document.getElementById('detail-overlay').classList.add('open');
-  document.getElementById('dp-body').innerHTML = '<div class="loading"><div class="spinner"></div>Loading…</div>';
-  document.getElementById('dp-dl-btn').onclick = () => downloadBill(id);
-  document.getElementById('dp-dl-btn').dataset.saleId = id;
-  const sale = await get('/api/sales/' + id);
-  document.getElementById('dp-inv-no').textContent = sale.invoice_no || '—';
-  const biz      = bizSettings;
-  const saleDate = (sale.sale_date || '').slice(0, 10);
-  const discAmt  = (sale.subtotal || 0) * (sale.discount || 0) / 100;
-
-  let itemRows = (sale.items || []).map((it, i) =>
-    '<tr>'
-    + '<td style="color:var(--text3)">' + (i + 1) + '</td>'
-    + '<td style="color:var(--text);font-family:\'Cormorant Garamond\',serif">' + it.item_name + '</td>'
-    + '<td>' + (it.material || '—') + '</td>'
-    + '<td style="text-align:right;color:var(--text3)">' + (it.weight || 0) + 'g</td>'
-    + '<td style="text-align:right">' + it.qty + '</td>'
-    + '<td style="text-align:right;color:var(--gold-light);font-family:\'Cormorant Garamond\',serif;font-size:15px">' + fmtINR(it.total_price) + '</td>'
-    + '</tr>'
-  ).join('');
-
-  let totalsHtml = '<div class="total-row"><span>Subtotal</span><span>' + fmtINR(sale.subtotal) + '</span></div>';
-  if ((sale.discount || 0) > 0) totalsHtml += '<div class="total-row"><span>Discount (' + sale.discount + '%)</span><span style="color:var(--red)">- ' + fmtINR(Math.round(discAmt)) + '</span></div>';
-  if ((sale.old_gold_value || 0) > 0) totalsHtml += '<div class="total-row"><span>Old Gold (' + sale.old_gold_weight + 'g @ ' + fmtINR(sale.old_gold_rate) + '/g)</span><span style="color:var(--red)">- ' + fmtINR(sale.old_gold_value) + '</span></div>';
-  if ((sale.chit_amount || 0) > 0) totalsHtml += '<div class="total-row"><span>Chit Fund Redemption</span><span style="color:#4CAF50">- ' + fmtINR(sale.chit_amount) + '</span></div>';
-  totalsHtml += '<div class="total-row"><span>GST (' + (biz.gst_rate || 3) + '%)</span><span>' + fmtINR(sale.tax) + '</span></div>';
-  totalsHtml += '<div class="total-row grand"><span>Total Amount</span><span>' + fmtINR(sale.total) + '</span></div>';
-
-  document.getElementById('dp-body').innerHTML =
-    '<div class="dp-biz">'
-    + '<h2>' + (biz.business_name || 'Aurum Jewellers') + '</h2>'
-    + '<p>' + (biz.address || '') + '</p>'
-    + '<p style="margin-top:2px">' + (biz.phone || '') + ' &nbsp;·&nbsp; GST: ' + (biz.gst_number || '') + '</p>'
-    + '</div>'
-    + '<div class="dp-meta">'
-    + '<div class="dp-meta-box"><div class="dp-meta-label">Bill To</div><div style="font-size:15px;color:var(--text);font-family:\'Cormorant Garamond\',serif">' + (sale.customer_name || 'Walk-in') + '</div></div>'
-    + '<div class="dp-meta-box"><div class="dp-meta-label">Invoice Details</div><div style="font-size:12px;color:var(--text2)">' + (sale.invoice_no || '') + ' · ' + saleDate + '</div><div style="font-size:11px;color:var(--text3);margin-top:4px">' + (sale.payment_method || '') + '</div></div>'
-    + '</div>'
-    + '<table class="dp-items-table"><thead><tr><th>#</th><th>Item</th><th>Material</th><th style="text-align:right">Wt</th><th style="text-align:right">Qty</th><th style="text-align:right">Amount</th></tr></thead><tbody>' + itemRows + '</tbody></table>'
-    + '<div class="totals-box">' + totalsHtml + '</div>'
-    + (sale.notes ? '<div style="margin-top:16px;padding:10px 14px;background:var(--surface);border-radius:var(--radius);font-size:12px;color:var(--text3)">' + sale.notes + '</div>' : '');
+function closePreview(){
+  selId=null;
+  document.getElementById('rp-empty').style.display='flex';
+  document.getElementById('rp-content').style.display='none';
+  renderList();
 }
 
-document.getElementById('detail-overlay').addEventListener('click', e => { if (e.target === document.getElementById('detail-overlay')) closeDetail(); });
-document.getElementById('dp-dl-btn').addEventListener('click', function() { previewBill(this.dataset.saleId); });
-
-function showToast(msg, type) {
-  var icons = {success: '✓', error: '✕', info: '◈'};
-  var t = document.createElement('div');
-  t.className = 'toast ' + (type || 'info');
-  t.innerHTML = '<span>' + (icons[type] || '◈') + '</span>' + msg;
-  document.getElementById('toast-container').appendChild(t);
-  setTimeout(function() { t.style.opacity = '0'; t.style.transform = 'translateX(30px)'; t.style.transition = 'all .3s'; setTimeout(function() { t.remove(); }, 300); }, 3000);
+function downloadBill(id){
+  window.open('/api/sales/'+id+'/bill','_blank');
+  toast('Downloading invoice PDF…','info');
 }
 
-// ── PREVIEW MODAL ───────────────────────────────────────────
-let currentPdfUrl = '';
-
-async function openPreview(id) {
-  document.getElementById('preview-overlay').classList.add('open');
-  currentPdfUrl = '/api/sales/' + id + '/bill';
-  document.getElementById('pdf-preview').src = currentPdfUrl;
-  document.getElementById('download-btn').onclick = () => downloadPDF(currentPdfUrl);
-  document.getElementById('preview-title').textContent = 'Invoice Preview';
+function toast(msg,type){
+  var icons={success:'✓',error:'✕',info:'◈'};
+  var t=document.createElement('div'); t.className='toast '+(type||'info');
+  t.innerHTML='<span>'+(icons[type]||'◈')+'</span>'+msg;
+  document.getElementById('tc').appendChild(t);
+  setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(24px)';t.style.transition='all .3s';setTimeout(()=>t.remove(),300);},3000);
 }
-
-function closePreview() {
-  document.getElementById('preview-overlay').classList.remove('open');
-  document.getElementById('pdf-preview').src = '';
-}
-
-function downloadPDF(url) {
-  window.open(url, '_blank');
-  showToast('Downloading PDF…', 'info');
-}
-
-document.getElementById('preview-overlay').addEventListener('click', e => {
-  if (e.target === document.getElementById('preview-overlay')) closePreview();
-});
 
 init();
 </script>
